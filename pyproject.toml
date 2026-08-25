@@ -46,6 +46,7 @@ dependencies = [
     "resfo",
     "pyarrow",
     "six",
+    "fmu-dataio",
 ]
 
 [project.optional-dependencies]
