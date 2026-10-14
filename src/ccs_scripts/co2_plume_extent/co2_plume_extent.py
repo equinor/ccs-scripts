@@ -52,7 +52,7 @@ def main():
         args.cirrus_info_file,
     )
 
-    export_results(all_results, config, args.output_csv, args.case)
+    export_results(all_results, config, args.output_csv, args.case, args.export_format)
 
     timer.stop("total")
     timer.report()

@@ -66,6 +66,7 @@ def main() -> None:
         region_info.int_to_region,
         gas_split_info,
         args.readable_output,
+        args.export_format,
     )
 
     timer.stop("total")

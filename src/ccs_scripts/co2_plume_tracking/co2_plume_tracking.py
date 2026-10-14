@@ -69,6 +69,7 @@ def main():
         pg_prop_dissolved,
         proxies,
         config.injection_wells,
+        args.export_format,
     )
 
     dt = time.time() - time_start
