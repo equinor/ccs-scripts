@@ -32,6 +32,7 @@ MIGRATION_TIME_PROPERTIES = [
     "YMFW",
     "YMFS",
     "XMF1",
+    "AMF2",
     "XMF2",
     "XMFS",
     "ZMFS",  # NBNB: Not clear what it is
