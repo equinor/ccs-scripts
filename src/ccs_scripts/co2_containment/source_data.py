@@ -3,7 +3,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import resfo
@@ -11,6 +11,11 @@ import xtgeo
 
 from ccs_scripts.co2_containment.input import GasSplitInfo, RegionInfo, ZoneInfo
 from ccs_scripts.utils.gridproperty_tools import GridHandler
+from ccs_scripts.utils.lgr import (
+    LGRSection,
+    active_lookup_by_egrid_index,
+    read_lgr_sections,
+)
 from ccs_scripts.utils.restart_header import read_component_names
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import (
@@ -151,17 +156,6 @@ class SourceData:
         return names
 
 
-@dataclass
-class _LGRSection:
-    """Data class for LGR sections"""
-
-    name: str
-    parent: Optional[str]
-    local_cells: np.ndarray  # Child cell numbers
-    host_cells: np.ndarray  # Parent cell numbers
-    active_mask: np.ndarray
-
-
 def _detect_eclipse_mole_fraction_props(
     unrst_file: str,
 ) -> tuple[list[str], list[int], bool]:
@@ -233,75 +227,8 @@ def _find_props_to_extract(
     return props_to_extract, component_indices, has_zmf
 
 
-def _build_parent_child_mapping(grid_file: str) -> List[_LGRSection]:
-    """
-    Parse LGR blocks of an EGRID file for their HOSTNUM (child-to-parent cell mapping)
-    and ACTNUM.
-    """
-    sections: List[_LGRSection] = []
-    current: Optional[Dict[str, Any]] = None
-    for entry in resfo.lazy_read(grid_file):
-        keyword = entry.read_keyword().strip()
-        if keyword == "LGR":
-            current = {
-                "name": _first_resfo_string(entry.read_array()),
-                "parent": None,
-                "hostnum": None,
-                "actnum": None,
-            }
-            continue
-        if current is None:
-            continue
-        if keyword == "LGRPARNT":  # In case of nested LGRs
-            current["parent"] = _first_resfo_string(entry.read_array())
-        elif keyword == "HOSTNUM":
-            current["hostnum"] = np.asarray(entry.read_array(), dtype=int).reshape(-1)
-        elif keyword == "ACTNUM":
-            current["actnum"] = np.asarray(entry.read_array(), dtype=int).reshape(-1)
-        elif keyword == "ENDLGR":
-            hostnum = current["hostnum"]
-            if hostnum is None:
-                raise ValueError(f"LGR {current['name']} has no HOSTNUM")
-            actnum = current["actnum"]
-            if actnum is None:
-                active_mask = np.ones(hostnum.size, dtype=bool)
-            else:
-                if actnum.size != hostnum.size:
-                    raise ValueError(
-                        f"LGR {current['name']}: ACTNUM and HOSTNUM have "
-                        "different sizes"
-                    )
-                active_mask = actnum > 0
-            parent = current["parent"]
-            if parent:  # currently nested LGRs are not supported
-                raise ValueError(
-                    f"LGR {current['name']} is nested inside LGR '{parent}'."
-                    "Nested LGRs are not supported"
-                )
-            local_cells = np.arange(1, hostnum.size + 1, dtype=int)
-            sections.append(
-                _LGRSection(
-                    name=current["name"],
-                    parent=parent,
-                    local_cells=local_cells[active_mask],
-                    host_cells=hostnum[active_mask],
-                    active_mask=active_mask,
-                )
-            )
-            current = None
-    return sections
-
-
-def _first_resfo_string(values: Any) -> str:
-    value = np.asarray(values).reshape(-1)[0]
-    # the start of the array is a bytes object, so we decode it
-    if isinstance(value, (bytes, np.bytes_)):
-        return value.decode().strip()
-    return str(value).strip()
-
-
 def _lgr_porv_values(
-    init_file: str, lgr_sections: List[_LGRSection]
+    init_file: str, lgr_sections: List[LGRSection]
 ) -> List[np.ndarray]:
     porv_records = [
         np.asarray(entry.read_array(), dtype=float).reshape(-1)
@@ -326,18 +253,6 @@ def _lgr_porv_values(
     return lgr_porv
 
 
-def _active_lookup_by_egrid_index(active_cells: np.ndarray) -> np.ndarray:
-    """Map EGRID global cell numbers to the active-array order used by xtgeo."""
-    lookup = np.full(active_cells.size, -1, dtype=int)
-    active_ijk = np.argwhere(active_cells)
-    nx, ny, _ = active_cells.shape
-    egrid_indices = (
-        active_ijk[:, 0] + nx * active_ijk[:, 1] + nx * ny * active_ijk[:, 2]
-    )
-    lookup[egrid_indices] = np.arange(len(active_ijk))
-    return lookup
-
-
 def _aggregate_lgr_porv_to_active_parent_cells(
     grid_file: str,
     init_file: str,
@@ -345,13 +260,13 @@ def _aggregate_lgr_porv_to_active_parent_cells(
     parent_porv: np.ndarray,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Sum active child LGR PORV values per active parent cell."""
-    lgr_sections = _build_parent_child_mapping(grid_file)
+    lgr_sections = read_lgr_sections(grid_file)
     if not lgr_sections:
         raise ValueError("no LGR HOSTNUM records were found")
     lgr_porv = _lgr_porv_values(
         init_file, lgr_sections
     )  # Extract PORV for parent and child cells
-    active_lookup = _active_lookup_by_egrid_index(active_cells)
+    active_lookup = active_lookup_by_egrid_index(active_cells)
     effective_porv = parent_porv.copy()
     child_porv_by_parent = np.zeros_like(parent_porv, dtype=float)
     for lgr, child_porv in zip(lgr_sections, lgr_porv):
