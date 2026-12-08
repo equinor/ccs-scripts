@@ -1,10 +1,11 @@
 #!/usr/bin/env python
+import dataclasses
 import logging
 import os
 import pathlib
 import sys
 import warnings
-from typing import List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import xtgeo
@@ -26,6 +27,12 @@ from ccs_scripts.aggregate._parser import (
     process_arguments,
 )
 from ccs_scripts.aggregate._utils import log_input_configuration
+from ccs_scripts.utils.lgr import (
+    lgr_values_to_gridprop,
+    read_lgr_grids,
+    read_lgr_sections,
+    read_lgr_unrst_property,
+)
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import format_error, format_warning
 from ccs_scripts.utils.xtgeo_logging import setup_xtgeo_logging
@@ -385,12 +392,111 @@ def generate_from_config(config: _config.RootConfig):
     """
     Wrapper around `generate_maps` based on a configuration object (RootConfig)
     """
+    # Read LGR grids first, so that unknown LGR names fail before any map is made
+    lgr_grids = (
+        read_lgr_grids(config.input.grid, [lgr.name for lgr in config.lgr_settings])
+        if config.lgr_settings
+        else {}
+    )
     generate_maps(
         config.input,
         config.zonation,
         config.computesettings,
         config.mapsettings,
         config.output,
+    )
+    if lgr_grids:
+        generate_lgr_maps(config, lgr_grids)
+
+
+def generate_lgr_maps(
+    config: _config.RootConfig, lgr_grids: Dict[str, xtgeo.Grid]
+) -> None:
+    """
+    Write maps of each LGR in `lgr_settings` to a subfolder of the map folder named
+    after the LGR. LGR cell values are read from the UNRST file, so only properties
+    from UNRST files are mapped, and only for the whole LGR (no zones).
+    """
+    specs = _lgr_property_specs(config.input.properties)
+    if not specs:
+        return
+    if config.computesettings.zone:
+        logging.warning(
+            format_warning(
+                "WARNING: Zones are not supported for LGR maps; "
+                "only maps for all of each LGR are made."
+            )
+        )
+    computesettings = dataclasses.replace(config.computesettings, all=True, zone=False)
+    sections = read_lgr_sections(config.input.grid)
+    active_masks = {s.name: s.active_mask for s in sections}
+    dates = config.input.dates if len(config.input.dates) > 0 else None
+    values_by_spec = [
+        read_lgr_unrst_property(spec.source, str(spec.name), dates, sections)
+        for spec in specs
+    ]
+    for lgr in config.lgr_settings:
+        logging.info(f"\nGenerating maps for LGR {lgr.name}")
+        properties: List[xtgeo.GridProperty] = []
+        for spec, values in zip(specs, values_by_spec):
+            props = [
+                lgr_values_to_gridprop(
+                    lgr_grids[lgr.name],
+                    active_masks[lgr.name],
+                    by_lgr[lgr.name],
+                    str(spec.name),
+                    date,
+                )
+                for date, by_lgr in sorted(values.items())
+                if lgr.name in by_lgr
+            ]
+            _apply_lower_thresholds(props, [spec] * len(props))
+            properties += props
+        if not properties:
+            logging.warning(
+                format_warning(f"WARNING: No property values found for LGR {lgr.name}")
+            )
+            continue
+        generate_maps(
+            Input(grid=config.input.grid, dates=config.input.dates),
+            Zonation(),
+            computesettings,
+            lgr.mapsettings,
+            _lgr_output(config.output, lgr.name),
+            preloaded_properties=properties,
+            preloaded_grid=lgr_grids[lgr.name],
+        )
+
+
+def _lgr_property_specs(
+    properties: Optional[List[_config.Property]],
+) -> List[_config.Property]:
+    specs = []
+    for spec in _distribute_config_property(properties) or []:
+        if spec.name is None or not spec.source.upper().endswith(".UNRST"):
+            logging.warning(
+                format_warning(
+                    f"WARNING: Skipping {spec.name or spec.source} for LGR maps. "
+                    "LGR maps need a property name and an UNRST source."
+                )
+            )
+            continue
+        specs.append(spec)
+    return specs
+
+
+def _lgr_output(output: Output, lgr_name: str) -> Output:
+    map_folder = pathlib.Path(output.mapfolder) / lgr_name
+    map_folder.mkdir(exist_ok=True)
+    plot_folder = None
+    if output.plotfolder is not None:
+        plot_folder = pathlib.Path(output.plotfolder) / lgr_name
+        if plot_folder.parent.is_dir():
+            plot_folder.mkdir(exist_ok=True)
+    return dataclasses.replace(
+        output,
+        mapfolder=str(map_folder),
+        plotfolder=None if plot_folder is None else str(plot_folder),
     )
 
 
