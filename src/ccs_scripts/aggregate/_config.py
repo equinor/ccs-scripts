@@ -187,3 +187,5 @@ class RootConfig:
     co2_mass_settings: Optional[CO2MassSettings] = None
     migration_time_settings: Optional[MigrationTimeSettings] = None
     lgr_settings: List[LgrMapSettings] = field(default_factory=list)
+    # "lgr_settings: yes" in the config file: maps for all LGRs in the grid
+    all_lgrs: bool = False

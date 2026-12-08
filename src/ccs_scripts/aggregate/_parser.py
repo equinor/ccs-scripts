@@ -230,6 +230,7 @@ def parse_yaml(
                             )
                         else:
                             p["lower_threshold"][i] = str(DEFAULT_LOWER_THRESHOLD)
+    lgr_settings, all_lgrs = _parse_lgr_settings(config.get("lgr_settings"), map_type)
     return RootConfig(
         input=Input(**config["input"]),
         output=Output(**config["output"]),
@@ -238,14 +239,20 @@ def parse_yaml(
         mapsettings=MapSettings(**config.get("mapsettings", {})),
         co2_mass_settings=co2_mass_settings,
         migration_time_settings=migration_time_settings,
-        lgr_settings=_parse_lgr_settings(config.get("lgr_settings"), map_type),
+        lgr_settings=lgr_settings,
+        all_lgrs=all_lgrs,
     )
 
 
-def _parse_lgr_settings(lgr_config: Any, map_type: str) -> List[LgrMapSettings]:
-    """Parse the 'lgr_settings' section, a list of LGRs to make maps for."""
-    if lgr_config is None:
-        return []
+def _parse_lgr_settings(
+    lgr_config: Any, map_type: str
+) -> Tuple[List[LgrMapSettings], bool]:
+    """
+    Parse the 'lgr_settings' section: yes/no for maps of all LGRs in the grid, or a
+    list of LGRs to make maps for. Returns the listed LGRs and whether to map all.
+    """
+    if lgr_config is None or lgr_config is False:
+        return [], False
     if map_type != "aggregate":
         logging.warning(
             format_warning(
@@ -253,13 +260,17 @@ def _parse_lgr_settings(lgr_config: Any, map_type: str) -> List[LgrMapSettings]:
                 "and is ignored. Remove it from the config file to avoid this warning."
             )
         )
-        return []
+        return [], False
+    if lgr_config is True:
+        return [], True
     if not isinstance(lgr_config, list) or not all(
         isinstance(lgr, dict) and "name" in lgr for lgr in lgr_config
     ):
         error_text = (
-            "'lgr_settings' must be a list of LGRs, each with a 'name' and optional "
-            "'mapsettings', e.g.:\n"
+            "'lgr_settings' must be yes/no (maps for all LGRs in the grid) or a list "
+            "of LGRs, each with a 'name' and optional 'mapsettings', e.g.:\n"
+            "lgr_settings: yes\n"
+            "or\n"
             "lgr_settings:\n"
             "  - name: LGR1\n"
             "    mapsettings:\n"
@@ -274,7 +285,7 @@ def _parse_lgr_settings(lgr_config: Any, map_type: str) -> List[LgrMapSettings]:
             f"LGR(s) listed more than once in 'lgr_settings': {', '.join(duplicates)}"
         )
         raise ValueError(format_error(error_text))
-    return settings
+    return settings, False
 
 
 def load_yaml(

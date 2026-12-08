@@ -393,11 +393,20 @@ def generate_from_config(config: _config.RootConfig):
     Wrapper around `generate_maps` based on a configuration object (RootConfig)
     """
     # Read LGR grids first, so that unknown LGR names fail before any map is made
-    lgr_grids = (
-        read_lgr_grids(config.input.grid, [lgr.name for lgr in config.lgr_settings])
-        if config.lgr_settings
-        else {}
-    )
+    lgr_grids: Dict[str, xtgeo.Grid] = {}
+    if config.all_lgrs:
+        lgr_grids = read_lgr_grids(config.input.grid)
+        if not lgr_grids:
+            logging.warning(
+                format_warning(
+                    f"WARNING: 'lgr_settings' is yes, but {config.input.grid} has no "
+                    "LGRs. No LGR maps are made."
+                )
+            )
+    elif config.lgr_settings:
+        lgr_grids = read_lgr_grids(
+            config.input.grid, [lgr.name for lgr in config.lgr_settings]
+        )
     generate_maps(
         config.input,
         config.zonation,
@@ -413,9 +422,10 @@ def generate_lgr_maps(
     config: _config.RootConfig, lgr_grids: Dict[str, xtgeo.Grid]
 ) -> None:
     """
-    Write maps of each LGR in `lgr_settings` to a subfolder of the map folder named
-    after the LGR. LGR cell values are read from the UNRST file, so only properties
-    from UNRST files are mapped, and only for the whole LGR (no zones).
+    Write maps of each LGR in `lgr_grids` to a subfolder of the map folder named
+    after the LGR, with map settings from `lgr_settings` (default map settings for
+    LGRs not listed there). LGR cell values are read from the UNRST file, so only
+    properties from UNRST files are mapped, and only for the whole LGR (no zones).
     """
     specs = _lgr_property_specs(config.input.properties)
     if not specs:
@@ -435,36 +445,37 @@ def generate_lgr_maps(
         read_lgr_unrst_property(spec.source, str(spec.name), dates, sections)
         for spec in specs
     ]
-    for lgr in config.lgr_settings:
-        logging.info(f"\nGenerating maps for LGR {lgr.name}")
+    map_settings = {lgr.name: lgr.mapsettings for lgr in config.lgr_settings}
+    for name, lgr_grid in lgr_grids.items():
+        logging.info(f"\nGenerating maps for LGR {name}")
         properties: List[xtgeo.GridProperty] = []
         for spec, values in zip(specs, values_by_spec):
             props = [
                 lgr_values_to_gridprop(
-                    lgr_grids[lgr.name],
-                    active_masks[lgr.name],
-                    by_lgr[lgr.name],
+                    lgr_grid,
+                    active_masks[name],
+                    by_lgr[name],
                     str(spec.name),
                     date,
                 )
                 for date, by_lgr in sorted(values.items())
-                if lgr.name in by_lgr
+                if name in by_lgr
             ]
             _apply_lower_thresholds(props, [spec] * len(props))
             properties += props
         if not properties:
             logging.warning(
-                format_warning(f"WARNING: No property values found for LGR {lgr.name}")
+                format_warning(f"WARNING: No property values found for LGR {name}")
             )
             continue
         generate_maps(
             Input(grid=config.input.grid, dates=config.input.dates),
             Zonation(),
             computesettings,
-            lgr.mapsettings,
-            _lgr_output(config.output, lgr.name),
+            map_settings.get(name, MapSettings()),
+            _lgr_output(config.output, name),
             preloaded_properties=properties,
-            preloaded_grid=lgr_grids[lgr.name],
+            preloaded_grid=lgr_grid,
         )
 
 
