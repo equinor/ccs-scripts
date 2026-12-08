@@ -18,6 +18,7 @@ from ccs_scripts.aggregate._config import (
     CO2MassSettings,
     ComputeSettings,
     Input,
+    LgrMapSettings,
     MapSettings,
     MigrationTimeSettings,
     Output,
@@ -237,7 +238,43 @@ def parse_yaml(
         mapsettings=MapSettings(**config.get("mapsettings", {})),
         co2_mass_settings=co2_mass_settings,
         migration_time_settings=migration_time_settings,
+        lgr_settings=_parse_lgr_settings(config.get("lgr_settings"), map_type),
     )
+
+
+def _parse_lgr_settings(lgr_config: Any, map_type: str) -> List[LgrMapSettings]:
+    """Parse the 'lgr_settings' section, a list of LGRs to make maps for."""
+    if lgr_config is None:
+        return []
+    if map_type != "aggregate":
+        logging.warning(
+            format_warning(
+                "WARNING: 'lgr_settings' is only supported by grid3d_aggregate_map "
+                "and is ignored. Remove it from the config file to avoid this warning."
+            )
+        )
+        return []
+    if not isinstance(lgr_config, list) or not all(
+        isinstance(lgr, dict) and "name" in lgr for lgr in lgr_config
+    ):
+        error_text = (
+            "'lgr_settings' must be a list of LGRs, each with a 'name' and optional "
+            "'mapsettings', e.g.:\n"
+            "lgr_settings:\n"
+            "  - name: LGR1\n"
+            "    mapsettings:\n"
+            "      pixel_to_cell_ratio: 4"
+        )
+        raise ValueError(format_error(error_text))
+    settings = [LgrMapSettings(**lgr) for lgr in lgr_config]
+    names = [lgr.name for lgr in settings]
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    if duplicates:
+        error_text = (
+            f"LGR(s) listed more than once in 'lgr_settings': {', '.join(duplicates)}"
+        )
+        raise ValueError(format_error(error_text))
+    return settings
 
 
 def load_yaml(

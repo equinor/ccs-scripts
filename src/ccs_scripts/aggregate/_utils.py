@@ -1,7 +1,7 @@
 import logging
 import os
 
-from ccs_scripts.aggregate._config import RootConfig
+from ccs_scripts.aggregate._config import MapSettings, RootConfig
 from ccs_scripts.utils.utils import log_input_banner
 
 
@@ -212,6 +212,15 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
     logging.info("  Option 3:")
     logging.info(f"{'    Pixel-to-cell-size ratio':<{col1}} : {ms.pixel_to_cell_ratio}")
 
+    if map_type == "aggregate" and len(config_.lgr_settings) > 0:
+        logging.info("\nLGR maps (one subfolder per LGR in the map folder):")
+        for lgr in config_.lgr_settings:
+            logging.info(f"{'  - LGR':<{col1}} : {lgr.name}")
+            logging.info(
+                f"{'    Map settings':<{col1}} : "
+                f"{_map_settings_str(lgr.mapsettings)}"
+            )
+
     cms = config_.co2_mass_settings
     if map_type == "co2_mass" and cms is not None:
         logging.info("\nCO2 mass configuration:")
@@ -253,3 +262,11 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
 
 def _bool_str(value: bool):
     return "yes" if value else "no"
+
+
+def _map_settings_str(ms: MapSettings) -> str:
+    if ms.templatefile is not None:
+        return f"template file {ms.templatefile}"
+    if ms.xori is not None:
+        return "origo, increments and size as specified"
+    return f"pixel-to-cell-size ratio {ms.pixel_to_cell_ratio}"

@@ -149,6 +149,19 @@ class MapSettings:
 
 
 @dataclass
+class LgrMapSettings:
+    """Maps for one LGR, written to a subfolder of the map folder named after it."""
+
+    name: str
+    mapsettings: MapSettings = field(default_factory=MapSettings)
+
+    def __post_init__(self):
+        self.name = str(self.name)
+        if isinstance(self.mapsettings, dict):
+            self.mapsettings = MapSettings(**self.mapsettings)
+
+
+@dataclass
 class Output:
     mapfolder: str
     lowercase: bool = True
@@ -173,3 +186,4 @@ class RootConfig:
     mapsettings: MapSettings = field(default_factory=MapSettings)
     co2_mass_settings: Optional[CO2MassSettings] = None
     migration_time_settings: Optional[MigrationTimeSettings] = None
+    lgr_settings: List[LgrMapSettings] = field(default_factory=list)
