@@ -15,6 +15,7 @@ import pandas as pd
 import xtgeo
 from fmu.dataio import ExportData
 
+CONTENT_TYPE = "co2_migration"  # The common content type for ccs-scripts table exports
 WORKFLOW = "ccs-scripts"
 
 
@@ -90,11 +91,10 @@ def export_table(
     name: str,
     tagname: str = "",  # NBNB-AS: Why argument when we always use the default ("")? Maybe introduce later?
     unit: str = "",
-    content: str = "timeseries",  # NBNB-AS: Why argument when we always use the default ("timeseries")?
 ) -> str:
     """Export a table through fmu-dataio and return the path it was written to.
 
-    The default content is "timeseries", so that webviz can find the table. No
+    The default content is "co2_migration", so that webviz can find the table. No
     table_index is given: fmu-dataio finds it itself when the date column has the
     standard name DATE, and otherwise exports the table with an empty index (and
     warns). The ccs-scripts tables name that column "date", so it is renamed in the
@@ -103,7 +103,7 @@ def export_table(
     if "date" in table.columns and "DATE" not in table.columns:
         table = table.rename(columns={"date": "DATE"})
     exporter = ExportData(
-        content=content,
+        content=CONTENT_TYPE,
         name=name,
         tagname=tagname,
         unit=unit,
