@@ -360,6 +360,7 @@ def main():
 
     _log_results(df)
 
+    # NBNB-AS: Testing df is not None twice, could be simplified
     if df is not None and output_format == OUTPUT_FORMAT_FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel

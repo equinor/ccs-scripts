@@ -175,7 +175,7 @@ def export_results(
             df.fillna(0.0),  # As na_rep="0.0" in the csv file
             # Named as the csv file would be: the same table has the same name
             # with and without fmu-dataio
-            name=Path(output_csv).stem if output_csv else "plume_extent",
+            name=Path(output_csv).stem if output_csv else "plume_extent",  # NBNB-AS: Why use output_csv at all for OUTPUT_FORMAT_FMU_DATAIO?
             unit="m",
         )
         logging.info(f"    - Path: {file_path}")

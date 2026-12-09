@@ -16,6 +16,7 @@ import yaml
 THRESHOLD_GAS = 1e-16
 THRESHOLD_DISSOLVED = 1e-16  # Used also in co2_calculation to avoid numerical issues
 
+# NBNB-AS: Duplicate ish of strings in MapOutputFormat => Use common code ?
 OUTPUT_FORMAT_FILES = "files"
 OUTPUT_FORMAT_FMU_DATAIO = "fmu-dataio"
 
@@ -40,12 +41,16 @@ def str_to_bool(value):
     raise ValueError(format_error(f"{value} is not a valid boolean value"))
 
 
+# NBNB-AS: Why put here instead of directly in parser.add_argument in the scripts?
+#          => Avoids duplication of the argument definition across multiple scripts.
+#          But we duplicate other arguments...
 def add_output_format_argument(parser: argparse.ArgumentParser) -> None:
     """Adds --export_format, which selects how the results table is written.
 
     Not named output_*: argparse accepts --output for --output_csv, and a second
     option starting with --output would make that abbreviation ambiguous.
     """
+    # NBNB-AS: So rename "output format" in code to "export format" everywhere?
     parser.add_argument(
         "--export_format",
         help="How the results table is written: "
