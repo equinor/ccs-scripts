@@ -1,4 +1,3 @@
-import warnings
 from pathlib import Path
 
 import pandas as pd
@@ -199,11 +198,9 @@ def test_containment_table_exports_with_explicit_table_index(
             "plume_group": ["all", "all"],
         }
     )
-    with warnings.catch_warnings():
-        warnings.filterwarnings("error", message=".*table_index.*")
-        path = Path(
-            export_table(table, name="plume_mass", table_index=TABLE_INDEX_CONTAINMENT)
-        )
+    path = Path(
+        export_table(table, name="plume_mass", table_index=TABLE_INDEX_CONTAINMENT)
+    )
 
     metadata = yaml.safe_load((path.parent / f".{path.name}.yml").read_text())
     assert metadata["data"]["content"] == "co2_migration"

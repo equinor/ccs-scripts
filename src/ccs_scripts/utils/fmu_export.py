@@ -16,7 +16,7 @@ import xtgeo
 from fmu.dataio import ExportData
 
 # Common content type for ccs-scripts table exports:
-CONTENT_TYPE = "co2_migration"
+TABLE_CONTENT_TYPE = "co2_migration"
 WORKFLOW = "ccs-scripts"
 
 # Index (key) columns of the exported tables:
@@ -113,7 +113,7 @@ def export_table(
     TABLE_INDEX_CONTAINMENT.
     """
     exporter = ExportData(
-        content=CONTENT_TYPE,
+        content=TABLE_CONTENT_TYPE,
         name=name,
         tagname=tagname,
         unit=unit,
