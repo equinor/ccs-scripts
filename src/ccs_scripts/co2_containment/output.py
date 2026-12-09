@@ -368,7 +368,7 @@ def _export_output_with_fmu_dataio(
     #          For aggregate maps we always import fmu-dataio at the top, but here we only import when needed
     # Imported here so that fmu-dataio is only needed when it is used
     # pylint: disable-next=import-outside-toplevel
-    from ccs_scripts.utils.fmu_export import export_table
+    from ccs_scripts.utils.fmu_export import TABLE_INDEX_CONTAINMENT, export_table
 
     name = f"plume_{calc_type_input}"
     logging.info("\nExport results through fmu-dataio")
@@ -376,6 +376,7 @@ def _export_output_with_fmu_dataio(
     file_path = export_table(
         data_frame,
         name=name,
+        table_index=TABLE_INDEX_CONTAINMENT,
         unit=_FMU_DATAIO_UNITS.get(calc_type_input, ""),
     )
     logging.info(f"    - Path          : {file_path}")

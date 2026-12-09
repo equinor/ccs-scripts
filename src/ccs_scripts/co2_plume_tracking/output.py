@@ -102,7 +102,7 @@ def export_results(
     if output_format == OUTPUT_FORMAT_FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
-        from ccs_scripts.utils.fmu_export import export_table
+        from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
 
         logging.info("\nExport results through fmu-dataio")
         file_path = export_table(
@@ -110,6 +110,7 @@ def export_results(
             # Named as the csv file would be: the same table has the same name
             # with and without fmu-dataio
             name=Path(output_csv).stem if output_csv else "plume_tracking",  # NBNB-AS: Why use output_csv at all for OUTPUT_FORMAT_FMU_DATAIO?
+            table_index=TABLE_INDEX_DATE,
             unit="",  # Number of grid cells
         )
         logging.info(f"    - Path: {file_path}")
