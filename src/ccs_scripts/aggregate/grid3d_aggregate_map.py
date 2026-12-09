@@ -41,6 +41,9 @@ setup_xtgeo_logging()
 
 _XTG = XTGeoDialog()
 
+# LGR maps go to <mapfolder>/lgr/<LGR name>; webviz looks for LGR maps there
+LGR_MAP_FOLDER = "lgr"
+
 
 def write_plot_using_plotly(surf: xtgeo.RegularSurface, filename: pathlib.Path):
     """
@@ -422,8 +425,8 @@ def generate_lgr_maps(
     config: _config.RootConfig, lgr_grids: Dict[str, xtgeo.Grid]
 ) -> None:
     """
-    Write maps of each LGR in `lgr_grids` to a subfolder of the map folder named
-    after the LGR, with map settings from `lgr_settings` (default map settings for
+    Write maps of each LGR in `lgr_grids` to <mapfolder>/lgr/<LGR name>, with map
+    settings from `lgr_settings` (default map settings for
     LGRs not listed there). LGR cell values are read from the UNRST file, so only
     properties from UNRST files are mapped, and only for the whole LGR (no zones).
     """
@@ -497,13 +500,14 @@ def _lgr_property_specs(
 
 
 def _lgr_output(output: Output, lgr_name: str) -> Output:
-    map_folder = pathlib.Path(output.mapfolder) / lgr_name
-    map_folder.mkdir(exist_ok=True)
+    map_folder = pathlib.Path(output.mapfolder) / LGR_MAP_FOLDER / lgr_name
+    map_folder.mkdir(parents=True, exist_ok=True)
     plot_folder = None
     if output.plotfolder is not None:
-        plot_folder = pathlib.Path(output.plotfolder) / lgr_name
-        if plot_folder.parent.is_dir():
-            plot_folder.mkdir(exist_ok=True)
+        plot_folder = pathlib.Path(output.plotfolder) / LGR_MAP_FOLDER / lgr_name
+        # Missing plot folder: no plots, with a warning when writing the surfaces
+        if pathlib.Path(output.plotfolder).is_dir():
+            plot_folder.mkdir(parents=True, exist_ok=True)
     return dataclasses.replace(
         output,
         mapfolder=str(map_folder),
