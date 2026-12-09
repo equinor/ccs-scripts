@@ -173,11 +173,11 @@ class Output:
         if isinstance(self.output_format, str):
             # pylint: disable=no-member
             self.output_format = MapOutputFormat(self.output_format)
-        if self.mapfolder == "fmu-dataio":
+        if self.mapfolder == "fmu-dataio":  # NBNB-AS: What is the point of this?
             self.output_format = MapOutputFormat.FMU_DATAIO
 
     @property
-    def use_fmu_dataio(self) -> bool:
+    def use_fmu_dataio(self) -> bool:  # NBNB-AS: Need this property, or just check output_format directly?
         return self.output_format == MapOutputFormat.FMU_DATAIO
 
 

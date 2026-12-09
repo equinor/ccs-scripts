@@ -86,7 +86,7 @@ def export_results(
     pg_prop_dissolved: Optional[List[List[str]]],
     dissolved_prop_key: Optional[str],
     injection_wells: List[InjectionWellData],
-    output_format: str = OUTPUT_FORMAT_FILES,
+    output_format: str = OUTPUT_FORMAT_FILES,  # NBNB-AS: Remove default here?
 ):
     df = _collect_results_into_dataframe(
         dates,
@@ -107,7 +107,7 @@ def export_results(
             df,
             # Named as the csv file would be: the same table has the same name
             # with and without fmu-dataio
-            name=Path(output_csv).stem if output_csv else "plume_tracking",
+            name=Path(output_csv).stem if output_csv else "plume_tracking",  # NBNB-AS: Why use output_csv at all for OUTPUT_FORMAT_FMU_DATAIO?
             unit="",  # Number of grid cells
         )
         logging.info(f"    - Path: {file_path}")

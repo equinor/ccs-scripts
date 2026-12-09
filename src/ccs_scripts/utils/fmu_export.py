@@ -88,9 +88,9 @@ def export_surface(
 def export_table(
     table: pd.DataFrame,
     name: str,
-    tagname: str = "",
+    tagname: str = "",  # NBNB-AS: Why argument when we always use the default ("")? Maybe introduce later?
     unit: str = "",
-    content: str = "timeseries",
+    content: str = "timeseries",  # NBNB-AS: Why argument when we always use the default ("timeseries")?
 ) -> str:
     """Export a table through fmu-dataio and return the path it was written to.
 
