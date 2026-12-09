@@ -9,14 +9,26 @@ instead of scattering string checks elsewhere.
 """
 
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
 import xtgeo
 from fmu.dataio import ExportData
 
-CONTENT_TYPE = "co2_migration"  # The common content type for ccs-scripts table exports
+# Common content type for ccs-scripts table exports:
+CONTENT_TYPE = "co2_migration"
 WORKFLOW = "ccs-scripts"
+
+# Index (key) columns of the exported tables:
+TABLE_INDEX_DATE = ["date"]  # plume_extent, plume_area, plume_tracking
+TABLE_INDEX_CONTAINMENT = [  # plume_mass, plume_cell_volume, plume_actual_volume
+    "date",
+    "phase",
+    "containment",
+    "zone",
+    "region",
+    "plume_group",
+]
 
 
 @dataclass(frozen=True)
@@ -89,24 +101,23 @@ def export_surface(
 def export_table(
     table: pd.DataFrame,
     name: str,
+    table_index: List[str],
     tagname: str = "",  # NBNB-AS: Why argument when we always use the default ("")? Maybe introduce later?
     unit: str = "",
 ) -> str:
     """Export a table through fmu-dataio and return the path it was written to.
 
-    The default content is "co2_migration", so that webviz can find the table. No
-    table_index is given: fmu-dataio finds it itself when the date column has the
-    standard name DATE, and otherwise exports the table with an empty index (and
-    warns). The ccs-scripts tables name that column "date", so it is renamed in the
-    exported table. The tables written as plain files are not changed.
+    Tables are exported with content "co2_migration". fmu-dataio has no standard
+    table index for that content, so the index (key) columns must be given
+    explicitly through table_index, e.g. TABLE_INDEX_DATE or
+    TABLE_INDEX_CONTAINMENT.
     """
-    if "date" in table.columns and "DATE" not in table.columns:
-        table = table.rename(columns={"date": "DATE"})
     exporter = ExportData(
         content=CONTENT_TYPE,
         name=name,
         tagname=tagname,
         unit=unit,
+        table_index=table_index,
         workflow=WORKFLOW,
     )
     return str(exporter.export(table))

@@ -266,7 +266,7 @@ def main():
     if df is not None and output_format == OUTPUT_FORMAT_FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
-        from ccs_scripts.utils.fmu_export import export_table
+        from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
 
         logging.info("\nExport results through fmu-dataio")
         exported_path = export_table(
@@ -274,6 +274,7 @@ def main():
             # Named as the csv file would be: the same table has the same name
             # with and without fmu-dataio
             name=pathlib.Path(output_path).stem,
+            table_index=TABLE_INDEX_DATE,
             unit="m2",
         )
         logging.info(f"    - Path: {exported_path}")

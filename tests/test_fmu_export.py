@@ -1,5 +1,7 @@
+import warnings
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import yaml
 
@@ -13,6 +15,7 @@ from ccs_scripts.aggregate._config import (
     Property,
     Zonation,
 )
+from ccs_scripts.utils.fmu_export import TABLE_INDEX_CONTAINMENT, export_table
 
 # Schema-valid GlobalConfiguration (masterdata.smda, model, access.asset) -
 # fmu-dataio auto-discovers this by path convention
@@ -155,10 +158,14 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
 
     maps_dir = fmu_case_runpath / "share" / "results" / "maps"
     exported = list(maps_dir.glob("*.gri"))
-    assert len(exported) == 1, f"expected exactly one exported surface, found {exported}"
+    assert (
+        len(exported) == 1
+    ), f"expected exactly one exported surface, found {exported}"
 
     metadata_files = list(maps_dir.glob(".*.gri.yml"))
-    assert len(metadata_files) == 1, f"expected exactly one metadata file, found {metadata_files}"
+    assert (
+        len(metadata_files) == 1
+    ), f"expected exactly one metadata file, found {metadata_files}"
     metadata = yaml.safe_load(metadata_files[0].read_text())
 
     assert metadata["data"]["content"] == "property"
@@ -167,3 +174,38 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
     assert metadata["fmu"]["realization"]["name"] == "realization-0"
     assert metadata["fmu"]["iteration"]["id"] == 0
     assert metadata["fmu"]["case"]["name"] == "ccs-scripts-fmu-export-test"
+
+
+def test_containment_table_exports_with_explicit_table_index(
+    fmu_case_runpath, monkeypatch
+):
+    """
+    Tables are exported with content co2_migration, which has no standard table
+    index in fmu-dataio, so the agreed index columns must be in the metadata.
+    """
+    monkeypatch.setenv("_ERT_RUNPATH", str(fmu_case_runpath))
+    monkeypatch.setenv("_ERT_REALIZATION_NUMBER", "0")
+    monkeypatch.setenv("_ERT_ITERATION_NUMBER", "0")
+    monkeypatch.chdir(fmu_case_runpath)
+
+    table = pd.DataFrame(
+        {
+            "date": ["2025-01-01", "2025-01-01"],
+            "amount": [0.0, 1.0],
+            "phase": ["total", "gas"],
+            "containment": ["total", "contained"],
+            "zone": ["all", "all"],
+            "region": ["all", "all"],
+            "plume_group": ["all", "all"],
+        }
+    )
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=".*table_index.*")
+        path = Path(
+            export_table(table, name="plume_mass", table_index=TABLE_INDEX_CONTAINMENT)
+        )
+
+    metadata = yaml.safe_load((path.parent / f".{path.name}.yml").read_text())
+    assert metadata["data"]["content"] == "co2_migration"
+    assert metadata["data"]["table_index"] == TABLE_INDEX_CONTAINMENT
+    assert list(pd.read_csv(path).columns) == list(table.columns)
