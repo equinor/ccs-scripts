@@ -26,7 +26,7 @@ import xtgeo
 
 from ccs_scripts.utils.utils import (
     ExportFormat,
-    add_output_format_argument,
+    add_export_format_argument,
     format_error,
     format_warning,
     log_input_banner,
@@ -74,7 +74,7 @@ def _make_parser():
         default=None,
         metavar="<OUTPUT_CSV>",
     )
-    add_output_format_argument(parser)
+    add_export_format_argument(parser)
     parser.add_argument(
         "--no_logging",
         help="Skip print of detailed information during execution of script",
@@ -206,7 +206,7 @@ def _read_args() -> Tuple[str, str, ExportFormat]:
 
 
 def _log_input_configuration(
-    input_path: str, output_path: str, output_format: ExportFormat
+    input_path: str, output_path: str, export_format: ExportFormat
 ) -> None:
     log_input_banner(
         __file__,
@@ -216,7 +216,7 @@ def _log_input_configuration(
 
     logging.info(f"\nInput path    : {input_path}")
     logging.info(f"Output path   : {output_path}")
-    logging.info(f"Export format : {output_format}\n")
+    logging.info(f"Export format : {export_format}\n")
 
 
 def _find_map_properties(search_path: str) -> Dict[str, str]:
@@ -322,12 +322,12 @@ def main():
     and XMFS (dissolved in oil phase. The columns are named
     <formation>_<phase>_<property>. Collects the results into a CSV file.
     """
-    input_path, output_path, output_format = _read_args()
+    input_path, output_path, export_format = _read_args()
 
     if output_path is None:
         p = pathlib.Path("share") / "results" / "tables" / "plume_area.csv"
         output_path = str(p)
-    _log_input_configuration(input_path, output_path, output_format)
+    _log_input_configuration(input_path, output_path, export_format)
     if not input_path.endswith("/"):
         input_path += "/"
 
@@ -364,7 +364,7 @@ def main():
     _log_results(df)
 
     # NBNB-AS: Testing df is not None twice, could be simplified
-    if df is not None and output_format == ExportFormat.FMU_DATAIO:
+    if df is not None and export_format == ExportFormat.FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
         from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table

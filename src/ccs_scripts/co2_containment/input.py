@@ -25,7 +25,7 @@ from ccs_scripts.co2_plume_tracking.utils import (
 )
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import (
-    add_output_format_argument,
+    add_export_format_argument,
     format_error,
     format_warning,
     log_input_banner,
@@ -318,7 +318,7 @@ def _get_parser() -> argparse.ArgumentParser:
         const=True,
         metavar="<READABLE_OUTPUT>",
     )
-    add_output_format_argument(parser)
+    add_export_format_argument(parser)
     parser.add_argument(
         "--config_plume_tracking",
         help="YML file with configurations for plume tracking calculations.",

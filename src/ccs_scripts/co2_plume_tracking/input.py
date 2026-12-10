@@ -12,7 +12,7 @@ from ccs_scripts.co2_plume_tracking.utils import (
     Configuration,
 )
 from ccs_scripts.utils.utils import (
-    add_output_format_argument,
+    add_export_format_argument,
     log_input_banner,
     setup_log_configuration,
 )
@@ -33,7 +33,7 @@ def _make_parser() -> argparse.ArgumentParser:
         help="Path to output CSV file",
         default=None,
     )
-    add_output_format_argument(parser)
+    add_export_format_argument(parser)
     parser.add_argument(
         "--threshold_gas",
         default=DEFAULT_THRESHOLD_GAS,

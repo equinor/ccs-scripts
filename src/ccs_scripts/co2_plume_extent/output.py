@@ -153,7 +153,7 @@ def export_results(
     config: Configuration,
     output_csv: Optional[str],
     case: str,
-    output_format: ExportFormat = ExportFormat.FILES,
+    export_format: ExportFormat = ExportFormat.FILES,
 ):
     timer = Timer()
     timer.start("export_results")
@@ -165,7 +165,7 @@ def export_results(
     _log_results(df)
     _log_results_detailed(df)
 
-    if output_format == ExportFormat.FMU_DATAIO:
+    if export_format == ExportFormat.FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
         from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table

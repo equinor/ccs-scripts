@@ -51,13 +51,12 @@ def str_to_bool(value):
 # NBNB-AS: Why put here instead of directly in parser.add_argument in the scripts?
 #          => Avoids duplication of the argument definition across multiple scripts.
 #          But we duplicate other arguments...
-def add_output_format_argument(parser: argparse.ArgumentParser) -> None:
+def add_export_format_argument(parser: argparse.ArgumentParser) -> None:
     """Adds --export_format, which selects how the results table is written.
 
     Not named output_*: argparse accepts --output for --output_csv, and a second
     option starting with --output would make that abbreviation ambiguous.
     """
-    # NBNB-AS: So rename "output format" in code to "export format" everywhere?
     parser.add_argument(
         "--export_format",
         help="How the results table is written: "

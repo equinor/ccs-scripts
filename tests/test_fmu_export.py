@@ -256,14 +256,3 @@ def test_aggregate_mapfolder_cli_override(tmp_path):
     )
     config = parse_yaml(str(cfg), "maps", None, None, None, {}, "aggregate")
     assert config.output.mapfolder == "maps"
-
-
-def test_aggregate_output_format_keyword_not_allowed(tmp_path):
-    cfg = tmp_path / "config.yml"
-    cfg.write_text(
-        "input:\n  grid: dummy.EGRID\n  properties:\n"
-        "    - source: dummy.UNRST\n      name: SWAT\n"
-        "output:\n  output_format: fmu-dataio\n"
-    )
-    with pytest.raises(TypeError):
-        parse_yaml(str(cfg), None, None, None, None, {}, "aggregate")

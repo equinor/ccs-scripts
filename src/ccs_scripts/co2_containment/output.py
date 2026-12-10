@@ -592,22 +592,22 @@ def export_results(
     int_to_region: Optional[List[Optional[str]]],
     gas_split_info: GasSplitInfo,
     readable_output: bool,
-    output_format: ExportFormat = ExportFormat.FILES,  # NBNB-AS: Remove default here?
+    export_format: ExportFormat = ExportFormat.FILES,  # NBNB-AS: Remove default here?
 ) -> None:
     """
     Exports the results to a csv file, named according to the calculation type
     (mass / cell_volume / actual_volume), and also in a more readable format.
-    With output_format "fmu-dataio" the table is exported through fmu-dataio
+    With export_format "fmu-dataio" the table is exported through fmu-dataio
     instead of being written to out_dir. The readable format is still written there.
     """
     # NBNB-AS: The readable format should not be written to out_dir is
-    #          output_format is "fmu-dataio" ?
+    #          export_format is "fmu-dataio" ?
     #          I don't think we should have additional output in out_dir ?
     timer = Timer()
     sort_and_replace_nones(containment_data)
     _log_summary_of_results(containment_data, calc_type_input, gas_split_info)
     timer.start("export_results")
-    if output_format == ExportFormat.FMU_DATAIO:
+    if export_format == ExportFormat.FMU_DATAIO:
         _export_output_with_fmu_dataio(calc_type_input, containment_data)
     else:
         _export_output_to_csv(
