@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import numpy as np
@@ -166,7 +165,7 @@ def test_calc_distances_to_line():
     assert sgas_results[-1][1] == pytest.approx(0.0)
 
 
-def test_export_to_csv():
+def test_export_to_csv(tmp_path):
     case_path = str(
         Path(__file__).parents[1]
         / "tests"
@@ -189,7 +188,7 @@ def test_export_to_csv():
         threshold_gas=0.1,
     )
 
-    out_file = "temp.csv"
+    out_file = tmp_path / "temp.csv"
     df = _collect_results_into_dataframe(all_results, config)
     df.to_csv(out_file, index=False)
 
@@ -198,10 +197,8 @@ def test_export_to_csv():
     assert "MAX_PLUME_EXTENT_DISSOLVED" not in df.keys()
     assert df["MAX_PLUME_EXTENT_GAS"].iloc[-1] == pytest.approx(1269.1237856341113)
 
-    os.remove(out_file)
 
-
-def test_plume_extent(mocker):
+def test_plume_extent(mocker, tmp_path):
     case_path = str(
         Path(__file__).parents[1]
         / "tests"
@@ -211,9 +208,7 @@ def test_plume_extent(mocker):
         / "model"
         / "2_R001_REEK-0"
     )
-    output_path = str(
-        Path(__file__).parents[1] / "tests" / "testdata_co2_plume" / "plume_extent.csv"
-    )
+    output_path = str(tmp_path / "plume_extent.csv")
     mocker.patch(
         "sys.argv",
         [
@@ -234,10 +229,8 @@ def test_plume_extent(mocker):
     assert "MAX_PLUME_EXTENT_DISSOLVED" not in df.keys()
     assert df["MAX_PLUME_EXTENT_GAS"].iloc[-1] == pytest.approx(1915.5936794783647)
 
-    os.remove(output_path)
 
-
-def _get_synthetic_case_paths(case: str, realization: int = 0):
+def _get_synthetic_case_paths(case: str, output_dir: Path, realization: int = 0):
     file_name = ""
     if case == "eclipse":
         file_name = "E_FLT_01-" + str(realization)
@@ -253,14 +246,12 @@ def _get_synthetic_case_paths(case: str, realization: int = 0):
         / "model"
         / file_name
     )
-    output_path = str(
-        Path(__file__).parents[1] / "tests" / "testdata_co2_plume" / "plume_extent.csv"
-    )
+    output_path = str(output_dir / "plume_extent.csv")
     return case_path, output_path
 
 
-def test_plume_extent_eclipse_using_well_name(mocker):
-    case_path, output_path = _get_synthetic_case_paths("eclipse")
+def test_plume_extent_eclipse_using_well_name(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("eclipse", tmp_path)
     mocker.patch(
         "sys.argv",
         [
@@ -279,7 +270,6 @@ def test_plume_extent_eclipse_using_well_name(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -294,8 +284,8 @@ def test_plume_extent_eclipse_using_well_name(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_plume_extent_eclipse_using_coordinates(mocker):
-    case_path, output_path = _get_synthetic_case_paths("eclipse")
+def test_plume_extent_eclipse_using_coordinates(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("eclipse", tmp_path)
     mocker.patch(
         "sys.argv",
         [
@@ -314,7 +304,6 @@ def test_plume_extent_eclipse_using_coordinates(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -329,8 +318,8 @@ def test_plume_extent_eclipse_using_coordinates(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_plume_extent_eclipse_using_coordinates_small_thresholds(mocker):
-    case_path, output_path = _get_synthetic_case_paths("eclipse")
+def test_plume_extent_eclipse_using_coordinates_small_thresholds(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("eclipse", tmp_path)
     mocker.patch(
         "sys.argv",
         [
@@ -349,7 +338,6 @@ def test_plume_extent_eclipse_using_coordinates_small_thresholds(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -364,8 +352,8 @@ def test_plume_extent_eclipse_using_coordinates_small_thresholds(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_plume_extent_cirrus_using_well_name(mocker):
-    case_path, output_path = _get_synthetic_case_paths("cirrus")
+def test_plume_extent_cirrus_using_well_name(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("cirrus", tmp_path)
     mocker.patch(
         "sys.argv",
         [
@@ -384,7 +372,6 @@ def test_plume_extent_cirrus_using_well_name(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -399,8 +386,8 @@ def test_plume_extent_cirrus_using_well_name(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_plume_extent_cirrus_using_coordinates(mocker):
-    case_path, output_path = _get_synthetic_case_paths("cirrus")
+def test_plume_extent_cirrus_using_coordinates(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("cirrus", tmp_path)
     mocker.patch(
         "sys.argv",
         [
@@ -419,7 +406,6 @@ def test_plume_extent_cirrus_using_coordinates(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -434,8 +420,8 @@ def test_plume_extent_cirrus_using_coordinates(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_plume_extent_cirrus_using_coordinates_default_thresholds(mocker):
-    case_path, output_path = _get_synthetic_case_paths("cirrus")
+def test_plume_extent_cirrus_using_coordinates_default_thresholds(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("cirrus", tmp_path)
     mocker.patch(
         "sys.argv",
         [
@@ -450,7 +436,6 @@ def test_plume_extent_cirrus_using_coordinates_default_thresholds(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -465,8 +450,8 @@ def test_plume_extent_cirrus_using_coordinates_default_thresholds(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_yaml_file_cirrus(mocker):
-    case_path, output_path = _get_synthetic_case_paths("cirrus")
+def test_yaml_file_cirrus(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths("cirrus", tmp_path)
     config_path = str(
         Path(__file__).parents[1] / "tests" / "yaml" / "config_co2_plume_extent.yml"
     )
@@ -484,7 +469,6 @@ def test_yaml_file_cirrus(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -499,8 +483,10 @@ def test_yaml_file_cirrus(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_yaml_file_cirrus_plume_tracking(mocker):
-    case_path, output_path = _get_synthetic_case_paths("cirrus", realization=2)
+def test_yaml_file_cirrus_plume_tracking(mocker, tmp_path):
+    case_path, output_path = _get_synthetic_case_paths(
+        "cirrus", tmp_path, realization=2
+    )
     config_path = str(
         Path(__file__).parents[1]
         / "tests"
@@ -523,7 +509,6 @@ def test_yaml_file_cirrus_plume_tracking(mocker):
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]

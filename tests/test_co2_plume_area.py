@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import pandas
@@ -23,42 +22,36 @@ def test_calc_plume_area():
     assert results[2] == pytest.approx(285000.0)
 
 
-def test_plume_area(mocker):
+def test_plume_area(mocker, tmp_path):
     input_path = str(
         Path(__file__).parents[1] / "tests" / "testdata_co2_plume" / "surfaces"
     )
-    output_path = str(
-        Path(__file__).parents[1] / "tests" / "testdata_co2_plume" / "plume_area.csv"
-    )
+    output_path = str(tmp_path / "plume_area.csv")
     mocker.patch("sys.argv", ["--input", input_path, "--output_csv", output_path])
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     assert "formation_gas_phase_sgas" in df.keys()
     assert not any("dissolved_phase" in c for c in df.keys())
     assert df["formation_gas_phase_sgas"].iloc[-1] == pytest.approx(285000.0)
 
 
-def _get_synthetic_case_paths(case: str):
+def _get_synthetic_case_paths(case: str, output_dir: Path):
     dir_name = "surfaces_synthetic_case_" + case
     input_path = str(
         Path(__file__).parents[1] / "tests" / "testdata_co2_plume" / dir_name
     )
-    output_path = str(
-        Path(__file__).parents[1] / "tests" / "testdata_co2_plume" / "plume_area.csv"
-    )
+    output_path = str(output_dir / "plume_area.csv")
     return (input_path, output_path)
 
 
-def test_plume_area_synthetic_case_eclipse(mocker):
-    input_path, output_path = _get_synthetic_case_paths("eclipse")
+def test_plume_area_synthetic_case_eclipse(mocker, tmp_path):
+    input_path, output_path = _get_synthetic_case_paths("eclipse", tmp_path)
     mocker.patch("sys.argv", ["--input", input_path, "--output_csv", output_path])
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0] / "answers" / "plume_area" / "plume_area_eclipse.csv"
@@ -70,13 +63,12 @@ def test_plume_area_synthetic_case_eclipse(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_plume_area_synthetic_case_cirrus(mocker):
-    input_path, output_path = _get_synthetic_case_paths("cirrus")
+def test_plume_area_synthetic_case_cirrus(mocker, tmp_path):
+    input_path, output_path = _get_synthetic_case_paths("cirrus", tmp_path)
     mocker.patch("sys.argv", ["--input", input_path, "--output_csv", output_path])
     main()
 
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0] / "answers" / "plume_area" / "plume_area_cirrus.csv"

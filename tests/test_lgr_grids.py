@@ -1,5 +1,3 @@
-import os
-import shutil
 from pathlib import Path
 
 import numpy as np
@@ -191,12 +189,9 @@ def _get_lgr_case_paths():
     main_path = Path(__file__).parents[1] / "tests" / "lgr-model"
     case_path = str(main_path / file_name)
     root_dir = ""
-    output_dir = str(main_path / "share" / "results" / "tables")
     return (
-        main_path,
         case_path,
         root_dir,
-        output_dir,
     )
 
 
@@ -248,22 +243,18 @@ def _patch_init_porv_old_value_with_children_sum(
     assert not np.any(fixed_vals == LGR_PORV_OLD_PARENT_VALUE)
 
 
-def test_lgr_co2_amount_old_and_new_cirrus(mocker):
+def test_lgr_co2_amount_old_and_new_cirrus(mocker, tmp_path):
     """
     Test CO2 containment for cases with LGRs in two scenarios:
     1 - Old Cirrus cases where PORV=1 is replaced by aggregation of child cells
     2 - New Cirrus cases where PORV is assumed right, still verified internally
     """
-    (
-        main_path,
-        case_path,
-        root_dir,
-        out_dir,
-    ) = _get_lgr_case_paths()
+    case_path, root_dir = _get_lgr_case_paths()
+    out_dir = str(tmp_path / "tables")
     grid_file = str(case_path) + ".EGRID"
     init_file = str(case_path) + ".INIT"
     cirrus_info_file = str(case_path) + "_INFO.csv"
-    patched_init_file = str(case_path) + "_new_cirrus.INIT"
+    patched_init_file = str(tmp_path / "DEP_GAS_4_new_cirrus.INIT")
     _patch_init_porv_old_value_with_children_sum(
         grid_file, init_file, patched_init_file
     )
@@ -278,18 +269,13 @@ def test_lgr_co2_amount_old_and_new_cirrus(mocker):
         "--cirrus_info_file",
         cirrus_info_file,
     ]
-    os.makedirs(out_dir, exist_ok=True)
-    try:
-        mocker.patch("sys.argv", args + ["--init", init_file])
-        main()
-        df_old = pandas.read_csv(Path(out_dir) / "plume_mass.csv")
+    mocker.patch("sys.argv", args + ["--init", init_file])
+    main()
+    df_old = pandas.read_csv(Path(out_dir) / "plume_mass.csv")
 
-        mocker.patch("sys.argv", args + ["--init", patched_init_file])
-        main()
-        df_new = pandas.read_csv(Path(out_dir) / "plume_mass.csv")
-    finally:
-        shutil.rmtree(main_path / "share", ignore_errors=True)
-        os.remove(patched_init_file)
+    mocker.patch("sys.argv", args + ["--init", patched_init_file])
+    main()
+    df_new = pandas.read_csv(Path(out_dir) / "plume_mass.csv")
 
     answer_file = str(
         Path(__file__).parents[0]

@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import numpy as np
@@ -268,7 +267,7 @@ def test_zoned_simple_cube_grid():
     )
 
 
-def _get_synthetic_case_paths(case: str):
+def _get_synthetic_case_paths(case: str, output_dir: Path):
     file_name = ""
     if case == "eclipse":
         file_name = "E_FLT_01-0"
@@ -289,15 +288,13 @@ def _get_synthetic_case_paths(case: str):
     nogo_polygon = str(
         main_path / "share" / "results" / "polygons" / "nogo--boundary.csv"
     )
-    output_dir = str(main_path / "share" / "results" / "tables")
     zone_file_path = str(main_path / "rms" / "zone" / "zonation_ecl_map.yml")
     return (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
-        output_dir,
+        str(output_dir),
         zone_file_path,
     )
 
@@ -314,16 +311,15 @@ def _sort_dataframe(df: pandas.DataFrame):
     return df
 
 
-def test_synthetic_case_eclipse_mass(mocker):
+def test_synthetic_case_eclipse_mass(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("eclipse")
+    ) = _get_synthetic_case_paths("eclipse", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -347,9 +343,8 @@ def test_synthetic_case_eclipse_mass(mocker):
     )
     main()
 
-    output_path = str(main_path / "share" / "results" / "tables" / "plume_mass.csv")
+    output_path = str(tmp_path / "plume_mass.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0] / "answers" / "containment" / "plume_mass_eclipse.csv"
@@ -361,16 +356,15 @@ def test_synthetic_case_eclipse_mass(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_eclipse_actual_volume(mocker):
+def test_synthetic_case_eclipse_actual_volume(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("eclipse")
+    ) = _get_synthetic_case_paths("eclipse", tmp_path)
 
     args = [
         "sys.argv",
@@ -395,11 +389,8 @@ def test_synthetic_case_eclipse_actual_volume(mocker):
     )
     main()
 
-    output_path = str(
-        main_path / "share" / "results" / "tables" / "plume_actual_volume.csv"
-    )
+    output_path = str(tmp_path / "plume_actual_volume.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -414,16 +405,15 @@ def test_synthetic_case_eclipse_actual_volume(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_eclipse_cell_volume(mocker):
+def test_synthetic_case_eclipse_cell_volume(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("eclipse")
+    ) = _get_synthetic_case_paths("eclipse", tmp_path)
 
     args = [
         "sys.argv",
@@ -448,11 +438,8 @@ def test_synthetic_case_eclipse_cell_volume(mocker):
     )
     main()
 
-    output_path = str(
-        main_path / "share" / "results" / "tables" / "plume_cell_volume.csv"
-    )
+    output_path = str(tmp_path / "plume_cell_volume.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -467,16 +454,15 @@ def test_synthetic_case_eclipse_cell_volume(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_eclipse_mass_no_zones(mocker):
+def test_synthetic_case_eclipse_mass_no_zones(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         dummy,
-    ) = _get_synthetic_case_paths("eclipse")
+    ) = _get_synthetic_case_paths("eclipse", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -498,9 +484,8 @@ def test_synthetic_case_eclipse_mass_no_zones(mocker):
     )
     main()
 
-    output_path = str(main_path / "share" / "results" / "tables" / "plume_mass.csv")
+    output_path = str(tmp_path / "plume_mass.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -515,16 +500,15 @@ def test_synthetic_case_eclipse_mass_no_zones(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_eclipse_mass_no_regions(mocker):
+def test_synthetic_case_eclipse_mass_no_regions(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("eclipse")
+    ) = _get_synthetic_case_paths("eclipse", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -546,9 +530,8 @@ def test_synthetic_case_eclipse_mass_no_regions(mocker):
     )
     main()
 
-    output_path = str(main_path / "share" / "results" / "tables" / "plume_mass.csv")
+    output_path = str(tmp_path / "plume_mass.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -563,16 +546,15 @@ def test_synthetic_case_eclipse_mass_no_regions(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_eclipse_mass_no_zones_no_regions(mocker):
+def test_synthetic_case_eclipse_mass_no_zones_no_regions(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         dummy,
-    ) = _get_synthetic_case_paths("eclipse")
+    ) = _get_synthetic_case_paths("eclipse", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -592,9 +574,8 @@ def test_synthetic_case_eclipse_mass_no_zones_no_regions(mocker):
     )
     main()
 
-    output_path = str(main_path / "share" / "results" / "tables" / "plume_mass.csv")
+    output_path = str(tmp_path / "plume_mass.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -609,16 +590,15 @@ def test_synthetic_case_eclipse_mass_no_zones_no_regions(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_cirrus_mass(mocker):
+def test_synthetic_case_cirrus_mass(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("cirrus")
+    ) = _get_synthetic_case_paths("cirrus", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -642,9 +622,8 @@ def test_synthetic_case_cirrus_mass(mocker):
     )
     main()
 
-    output_path = str(main_path / "share" / "results" / "tables" / "plume_mass.csv")
+    output_path = str(tmp_path / "plume_mass.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0] / "answers" / "containment" / "plume_mass_cirrus.csv"
@@ -656,16 +635,15 @@ def test_synthetic_case_cirrus_mass(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_cirrus_actual_volume(mocker):
+def test_synthetic_case_cirrus_actual_volume(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("cirrus")
+    ) = _get_synthetic_case_paths("cirrus", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -689,11 +667,8 @@ def test_synthetic_case_cirrus_actual_volume(mocker):
     )
     main()
 
-    output_path = str(
-        main_path / "share" / "results" / "tables" / "plume_actual_volume.csv"
-    )
+    output_path = str(tmp_path / "plume_actual_volume.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -710,16 +685,15 @@ def test_synthetic_case_cirrus_actual_volume(mocker):
     )  # NBNB-AS: Temp change tolerance, because of difference for numpy 2
 
 
-def test_synthetic_case_cirrus_cell_volume(mocker):
+def test_synthetic_case_cirrus_cell_volume(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("cirrus")
+    ) = _get_synthetic_case_paths("cirrus", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -743,11 +717,8 @@ def test_synthetic_case_cirrus_cell_volume(mocker):
     )
     main()
 
-    output_path = str(
-        main_path / "share" / "results" / "tables" / "plume_cell_volume.csv"
-    )
+    output_path = str(tmp_path / "plume_cell_volume.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -762,16 +733,15 @@ def test_synthetic_case_cirrus_cell_volume(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_cirrus_mass_residual_trapping(mocker):
+def test_synthetic_case_cirrus_mass_residual_trapping(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("cirrus")
+    ) = _get_synthetic_case_paths("cirrus", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -796,9 +766,8 @@ def test_synthetic_case_cirrus_mass_residual_trapping(mocker):
     )
     main()
 
-    output_path = str(main_path / "share" / "results" / "tables" / "plume_mass.csv")
+    output_path = str(tmp_path / "plume_mass.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
@@ -813,16 +782,15 @@ def test_synthetic_case_cirrus_mass_residual_trapping(mocker):
     pandas.testing.assert_frame_equal(df, df_answer)
 
 
-def test_synthetic_case_cirrus_actual_volume_residual_trapping(mocker):
+def test_synthetic_case_cirrus_actual_volume_residual_trapping(mocker, tmp_path):
     (
-        main_path,
         case_path,
         root_dir,
         containment_polygon,
         nogo_polygon,
         output_dir,
         zone_file_path,
-    ) = _get_synthetic_case_paths("cirrus")
+    ) = _get_synthetic_case_paths("cirrus", tmp_path)
     args = [
         "sys.argv",
         case_path,
@@ -847,11 +815,8 @@ def test_synthetic_case_cirrus_actual_volume_residual_trapping(mocker):
     )
     main()
 
-    output_path = str(
-        main_path / "share" / "results" / "tables" / "plume_actual_volume.csv"
-    )
+    output_path = str(tmp_path / "plume_actual_volume.csv")
     df = pandas.read_csv(output_path)
-    os.remove(output_path)
 
     answer_file = str(
         Path(__file__).parents[0]
