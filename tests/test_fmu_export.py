@@ -172,7 +172,8 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
     metadata = yaml.safe_load(metadata_files[0].read_text())
 
     assert metadata["data"]["content"] == "property"
-    assert metadata["data"]["name"] == "max-swat"
+    assert metadata["data"]["name"] == "all"
+    assert metadata["data"]["tagname"] == "max_swat"
     assert metadata["fmu"]["realization"]["id"] == 0
     assert metadata["fmu"]["realization"]["name"] == "realization-0"
     assert metadata["fmu"]["iteration"]["id"] == 0
