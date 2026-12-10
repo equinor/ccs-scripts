@@ -365,8 +365,9 @@ def _export_output_with_fmu_dataio(
     and adds FMU metadata. Named as the csv file would be, according to the
     calculation type: plume_mass, plume_cell_volume or plume_actual_volume.
     """
-    # NBNB-AS: Can move the import below to the top of the file (and similarly in the other files) ?
-    #          For aggregate maps we always import fmu-dataio at the top, but here we only import when needed
+    # NBNB-AS: Can move the import below to the top of the file (and similarly
+    #          in the other files) ? For aggregate maps we always import
+    #          fmu-dataio at the top, but here we only import when needed
     # Imported here so that fmu-dataio is only needed when it is used
     # pylint: disable-next=import-outside-toplevel
     from ccs_scripts.utils.fmu_export import TABLE_INDEX_CONTAINMENT, export_table
@@ -599,7 +600,8 @@ def export_results(
     With output_format "fmu-dataio" the table is exported through fmu-dataio
     instead of being written to out_dir. The readable format is still written there.
     """
-    # NBNB-AS: The readable format should not be written to out_dir is output_format is "fmu-dataio" ?
+    # NBNB-AS: The readable format should not be written to out_dir is
+    #          output_format is "fmu-dataio" ?
     #          I don't think we should have additional output in out_dir ?
     timer = Timer()
     sort_and_replace_nones(containment_data)
