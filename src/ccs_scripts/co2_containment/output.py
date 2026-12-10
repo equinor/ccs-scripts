@@ -12,6 +12,7 @@ from ccs_scripts.co2_containment.input import (
     GasSplitInfo,
     set_calc_type_from_input_string,
 )
+from ccs_scripts.utils.fmu_export import TABLE_INDEX_CONTAINMENT, export_table
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import ExportFormat, format_warning
 
@@ -365,13 +366,6 @@ def _export_output_with_fmu_dataio(
     and adds FMU metadata. Named as the csv file would be, according to the
     calculation type: plume_mass, plume_cell_volume or plume_actual_volume.
     """
-    # NBNB-AS: Can move the import below to the top of the file (and similarly
-    #          in the other files) ? For aggregate maps we always import
-    #          fmu-dataio at the top, but here we only import when needed
-    # Imported here so that fmu-dataio is only needed when it is used
-    # pylint: disable-next=import-outside-toplevel
-    from ccs_scripts.utils.fmu_export import TABLE_INDEX_CONTAINMENT, export_table
-
     name = f"plume_{calc_type_input}"
     logging.info("\nExport results through fmu-dataio")
     logging.info(f"    - Name          : {name}")
@@ -592,7 +586,7 @@ def export_results(
     int_to_region: Optional[List[Optional[str]]],
     gas_split_info: GasSplitInfo,
     readable_output: bool,
-    export_format: ExportFormat = ExportFormat.FILES,  # NBNB-AS: Remove default here?
+    export_format: ExportFormat,
 ) -> None:
     """
     Exports the results to a csv file, named according to the calculation type

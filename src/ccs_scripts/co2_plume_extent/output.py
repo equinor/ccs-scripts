@@ -14,6 +14,7 @@ from ccs_scripts.co2_plume_extent.config import (
     Configuration,
 )
 from ccs_scripts.co2_plume_tracking.utils import InjectionWellData, sort_well_names
+from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import ExportFormat
 
@@ -153,7 +154,7 @@ def export_results(
     config: Configuration,
     output_csv: Optional[str],
     case: str,
-    export_format: ExportFormat = ExportFormat.FILES,
+    export_format: ExportFormat,
 ):
     timer = Timer()
     timer.start("export_results")
@@ -166,10 +167,6 @@ def export_results(
     _log_results_detailed(df)
 
     if export_format == ExportFormat.FMU_DATAIO:
-        # Imported here so that fmu-dataio is only needed when it is used
-        # pylint: disable-next=import-outside-toplevel
-        from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
-
         logging.info("\nExport results through fmu-dataio")
         file_path = export_table(
             df.fillna(0.0),  # As na_rep="0.0" in the csv file

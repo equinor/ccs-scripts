@@ -111,8 +111,6 @@ def export_table(
     table: pd.DataFrame,
     name: str,
     table_index: List[str],
-    # NBNB-AS: Why argument when we always use the default ("")? Maybe introduce later?
-    tagname: str = "",
     unit: str = "",
 ) -> str:
     """Export a table through fmu-dataio and return the path it was written to.
@@ -125,7 +123,7 @@ def export_table(
     exporter = ExportData(
         content=TABLE_CONTENT_TYPE,
         name=name,
-        tagname=tagname,
+        tagname="",
         unit=unit,
         table_index=table_index,
         workflow=WORKFLOW,

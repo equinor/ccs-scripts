@@ -16,6 +16,7 @@ from ccs_scripts.co2_containment.input import CalculationType, GasSplitInfo
 from ccs_scripts.co2_containment.output import export_results
 from ccs_scripts.co2_containment.source_data import SourceData
 from ccs_scripts.utils.case_type import Scenario
+from ccs_scripts.utils.utils import ExportFormat
 
 REGION_PROPERTY = "FIPREG"
 
@@ -192,6 +193,7 @@ def test_exported_mass_csv_has_disjoint_phases(
         None,
         gas_split_info,
         readable_output=False,
+        export_format=ExportFormat.FILES,
     )
 
     result = pandas.read_csv(tmp_path / "plume_mass.csv")

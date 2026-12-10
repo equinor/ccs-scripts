@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 import xtgeo
 
+from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
 from ccs_scripts.utils.utils import (
     ExportFormat,
     add_export_format_argument,
@@ -363,12 +364,7 @@ def main():
 
     _log_results(df)
 
-    # NBNB-AS: Testing df is not None twice, could be simplified
-    if df is not None and export_format == ExportFormat.FMU_DATAIO:
-        # Imported here so that fmu-dataio is only needed when it is used
-        # pylint: disable-next=import-outside-toplevel
-        from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
-
+    if export_format == ExportFormat.FMU_DATAIO:
         logging.info("\nExport results through fmu-dataio")
         exported_path = export_table(
             df,
@@ -379,7 +375,7 @@ def main():
             unit="m2",
         )
         logging.info(f"    - Path: {exported_path}")
-    elif df is not None:
+    else:
         logging.info("\nExport results to CSV file")
         logging.info(f"    - File path: {output_path}")
         if os.path.isfile(output_path):

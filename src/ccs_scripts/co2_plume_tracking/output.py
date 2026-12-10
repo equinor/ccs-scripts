@@ -15,6 +15,7 @@ from ccs_scripts.co2_plume_tracking.utils import (
     sort_well_names,
 )
 from ccs_scripts.utils.case_type import Co2Proxies
+from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
 from ccs_scripts.utils.utils import ExportFormat
 
 
@@ -88,7 +89,7 @@ def export_results(
     pg_prop_dissolved: Optional[List[List[str]]],
     proxies: Co2Proxies,
     injection_wells: List[InjectionWellData],
-    export_format: ExportFormat = ExportFormat.FILES,  # NBNB-AS: Remove default here?
+    export_format: ExportFormat,
 ):
     df = _collect_results_into_dataframe(
         dates,
@@ -100,10 +101,6 @@ def export_results(
     _log_results(df)
 
     if export_format == ExportFormat.FMU_DATAIO:
-        # Imported here so that fmu-dataio is only needed when it is used
-        # pylint: disable-next=import-outside-toplevel
-        from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
-
         logging.info("\nExport results through fmu-dataio")
         file_path = export_table(
             df,
