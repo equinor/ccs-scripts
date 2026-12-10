@@ -239,7 +239,6 @@ def generate_maps(
             output.plotfolder,
             output.use_plotly,
             output.replace_masked_with_zero,
-            output.output_format,
         )
         _log_surfaces(surfs)
         _log_surfaces_exported(surfs, [f[0] for f in _filters], "aggregate")
@@ -262,7 +261,6 @@ def generate_maps(
             output.plotfolder,
             output.use_plotly,
             output.replace_masked_with_zero,
-            output.output_format,
         )
         _log_surfaces_exported(surfs_indicator, [f[0] for f in _filters], "indicator")
 
@@ -350,12 +348,12 @@ def _write_surfaces(
     plot_folder: Optional[str],
     use_plotly: bool,
     replace_masked_with_zero: bool = True,
-    output_format: ExportFormat = ExportFormat.FILES,
 ):
     timer = Timer()
     timer.start("write_surfaces")
 
-    if output_format == ExportFormat.FMU_DATAIO:
+    use_fmu_dataio = map_folder == ExportFormat.FMU_DATAIO
+    if use_fmu_dataio:
         logging.info("\nExporting surfaces through fmu-dataio")
     else:
         logging.info("\nWriting to map folder")
@@ -380,7 +378,7 @@ def _write_surfaces(
             # Can ignore xtgeo-warning for few/zero active nodes
             # (can happen for first map, before injection)
             warnings.filterwarnings("ignore", message=r"Number of maps nodes are*")
-            if output_format == ExportFormat.FMU_DATAIO:
+            if use_fmu_dataio:
                 filter_name, property_key, date = (
                     filter_property_and_date_from_surface_name(surface.name)
                 )

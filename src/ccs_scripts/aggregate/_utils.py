@@ -2,7 +2,7 @@ import logging
 import os
 
 from ccs_scripts.aggregate._config import RootConfig
-from ccs_scripts.utils.utils import log_input_banner
+from ccs_scripts.utils.utils import ExportFormat, log_input_banner
 
 
 def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") -> None:
@@ -53,12 +53,18 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
 
     op = config_.output
     logging.info("\nOutput configuration:")
-    logging.info(f"{'  Export format':<{col1}} : {op.output_format.value}")
-    logging.info(f"{'  Map folder':<{col1}} : {op.mapfolder}")
-    if not os.path.isabs(op.mapfolder):
+    if op.mapfolder == ExportFormat.FMU_DATAIO:
         logging.info(
-            f"{'    => Absolute path':<{col1}} : " f"{os.path.abspath(op.mapfolder)}"
+            f"{'  Map folder':<{col1}} : {op.mapfolder} "
+            "(export through fmu-dataio with FMU metadata activated)"
         )
+    else:
+        logging.info(f"{'  Map folder':<{col1}} : {op.mapfolder}")
+        if not os.path.isabs(op.mapfolder):
+            logging.info(
+                f"{'    => Absolute path':<{col1}} : "
+                f"{os.path.abspath(op.mapfolder)}"
+            )
     if op.plotfolder is not None:
         logging.info(f"{'  Plot folder':<{col1}} : {op.plotfolder}")
         if not os.path.isabs(op.plotfolder):

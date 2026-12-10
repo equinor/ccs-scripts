@@ -150,18 +150,15 @@ class MapSettings:
 
 @dataclass
 class Output:
-    mapfolder: str
+    # The special value "fmu-dataio" (default) exports maps through fmu-dataio
+    # with FMU metadata; any other value is a folder for plain map files.
+    mapfolder: str = ExportFormat.FMU_DATAIO.value
     lowercase: bool = True
     plotfolder: Optional[str] = None
     use_plotly: bool = False
     aggregation_tag: bool = True
     gridfolder: Optional[str] = None
     replace_masked_with_zero: bool = True
-    output_format: ExportFormat = ExportFormat.FILES
-
-    def __post_init__(self):
-        if isinstance(self.output_format, str):
-            self.output_format = ExportFormat(self.output_format)
 
 
 @dataclass

@@ -13,6 +13,7 @@ from ccs_scripts.aggregate._config import (
     Property,
     Zonation,
 )
+from ccs_scripts.aggregate._parser import parse_yaml
 from ccs_scripts.utils.fmu_export import (
     TABLE_INDEX_CONTAINMENT,
     _tag_for,
@@ -124,7 +125,7 @@ def fmu_case_runpath(tmp_path):
 def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypatch):
     """
     A real ccs-scripts aggregate map (REEK SWAT, not a synthetic dummy surface)
-    exported with output_format=fmu-dataio, run from inside a genuine
+    exported through fmu-dataio (default mapfolder), run from inside a genuine
     ERT-shaped runpath, must produce a .gri file plus valid FMU metadata with a
     populated `fmu:` block (realization/case identity) - not just a metadata
     file with masterdata/access and nothing else, which is what you get
@@ -141,10 +142,8 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
     monkeypatch.setenv("_ERT_ITERATION_NUMBER", "0")
     monkeypatch.chdir(fmu_case_runpath)
 
-    output = Output(
-        mapfolder="unused-in-fmu-dataio-mode",
-        output_format=ExportFormat.FMU_DATAIO,
-    )
+    output = Output()
+    assert output.mapfolder == ExportFormat.FMU_DATAIO
     input_ = Input(
         grid=grid_file,
         properties=[Property(source=unrst_file, name="SWAT", lower_threshold=1e-12)],
@@ -227,3 +226,44 @@ def test_containment_table_exports_with_explicit_table_index(
 )
 def test_surface_unit_for_property(property_key, expected_unit):
     assert _tag_for(property_key).unit == expected_unit
+
+
+@pytest.mark.parametrize(
+    "output_section, expected_mapfolder",
+    [
+        ("", "fmu-dataio"),
+        ("output:\n  replace_masked_with_zero: no\n", "fmu-dataio"),
+        ("output:\n  mapfolder: fmu-dataio\n", "fmu-dataio"),
+        ("output:\n  mapfolder: some/folder\n", "some/folder"),
+    ],
+)
+def test_aggregate_mapfolder_default(tmp_path, output_section, expected_mapfolder):
+    """As in grid3d-maps: mapfolder 'fmu-dataio' (default) selects fmu-dataio."""
+    cfg = tmp_path / "config.yml"
+    cfg.write_text(
+        "input:\n  grid: dummy.EGRID\n  properties:\n"
+        "    - source: dummy.UNRST\n      name: SWAT\n" + output_section
+    )
+    config = parse_yaml(str(cfg), None, None, None, None, {}, "aggregate")
+    assert config.output.mapfolder == expected_mapfolder
+
+
+def test_aggregate_mapfolder_cli_override(tmp_path):
+    cfg = tmp_path / "config.yml"
+    cfg.write_text(
+        "input:\n  grid: dummy.EGRID\n  properties:\n"
+        "    - source: dummy.UNRST\n      name: SWAT\n"
+    )
+    config = parse_yaml(str(cfg), "maps", None, None, None, {}, "aggregate")
+    assert config.output.mapfolder == "maps"
+
+
+def test_aggregate_output_format_keyword_not_allowed(tmp_path):
+    cfg = tmp_path / "config.yml"
+    cfg.write_text(
+        "input:\n  grid: dummy.EGRID\n  properties:\n"
+        "    - source: dummy.UNRST\n      name: SWAT\n"
+        "output:\n  output_format: fmu-dataio\n"
+    )
+    with pytest.raises(TypeError):
+        parse_yaml(str(cfg), None, None, None, None, {}, "aggregate")

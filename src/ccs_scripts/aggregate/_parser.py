@@ -71,7 +71,11 @@ def parse_arguments(arguments, map_type: str):
     )
     parser.add_argument(
         "--mapfolder",
-        help="Path to output map folder (overrides yaml file)",
+        help=(
+            "Path to output map folder (overrides yaml file). Use "
+            f"'{ExportFormat.FMU_DATAIO}' (default) to export maps through "
+            "fmu-dataio with FMU metadata"
+        ),
         default=None,
         metavar="<MAPFOLDER>",
     )
@@ -171,7 +175,7 @@ def process_arguments(arguments, map_type: str) -> RootConfig:
         replacements,
         map_type,
     )
-    if config.output.output_format != ExportFormat.FMU_DATAIO:
+    if config.output.mapfolder != ExportFormat.FMU_DATAIO:
         _check_directories(config.output.mapfolder)
     _check_thresholds(config)
     return config
@@ -268,6 +272,8 @@ def load_yaml(
         config = yaml.safe_load(content)
         for key in replacements.keys():
             config["input"].pop(key, None)
+    if config.get("output") is None:
+        config["output"] = {}
     if map_folder is not None:
         config["output"]["mapfolder"] = map_folder
     if plot_folder is not None:
