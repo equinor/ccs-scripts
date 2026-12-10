@@ -94,6 +94,7 @@ def _log_input_configuration(arguments: argparse.Namespace) -> None:
     else:
         text = arguments.output_csv
     logging.info(f"Output CSV file         : {text}")
+    logging.info(f"Export format           : {arguments.export_format}")
     logging.info(f"Threshold gas           : {arguments.threshold_gas}")
     logging.info(f"Threshold gas mole frac.: {arguments.threshold_gas_mole_fraction}")
     logging.info(f"Threshold dissolved     : {arguments.threshold_dissolved}")
