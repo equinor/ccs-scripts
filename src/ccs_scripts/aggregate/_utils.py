@@ -53,6 +53,7 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
 
     op = config_.output
     logging.info("\nOutput configuration:")
+    logging.info(f"{'  Export format':<{col1}} : {op.output_format.value}")
     logging.info(f"{'  Map folder':<{col1}} : {op.mapfolder}")
     if not os.path.isabs(op.mapfolder):
         logging.info(

@@ -181,15 +181,18 @@ def _read_args() -> Tuple[str, str, str]:
     return input_path, output_path, args.export_format
 
 
-def _log_input_configuration(input_path: str, output_path: str) -> None:
+def _log_input_configuration(
+    input_path: str, output_path: str, output_format: str
+) -> None:
     log_input_banner(
         __file__,
         "Plume area calculations",
         is_dev_version=True,
     )
 
-    logging.info(f"\nInput path  : {input_path}")
-    logging.info(f"Output path : {output_path}\n")
+    logging.info(f"\nInput path    : {input_path}")
+    logging.info(f"Output path   : {output_path}")
+    logging.info(f"Export format : {output_format}\n")
 
 
 def _convert_to_data_frame(results: List[List[float]], rskey: str) -> pd.DataFrame:
@@ -233,7 +236,7 @@ def main():
     if output_path is None:
         p = pathlib.Path("share") / "results" / "tables" / "plume_area.csv"
         output_path = str(p)
-    _log_input_configuration(input_path, output_path)
+    _log_input_configuration(input_path, output_path, output_format)
 
     df_gas, df_dissolved = None, None
     results_gas = calculate_plume_area(input_path, "sgas")

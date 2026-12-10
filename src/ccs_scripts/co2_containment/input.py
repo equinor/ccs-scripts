@@ -509,7 +509,7 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
     logging.info(f"{'Unit':<{col1}} : {unit_str}")
     logging.info(f"{'Root directory':<{col1}} : {args.root_dir}")
     logging.info(f"{'Output directory':<{col1}} : {args.out_dir}")
-    logging.info(f"{'Output format':<{col1}} : {args.export_format}")
+    logging.info(f"{'Export format':<{col1}} : {args.export_format}")
     logging.info(f"{'Containment polygon':<{col1}} : {args.containment_polygon}")
     logging.info(f"{'No-go polygon':<{col1}} : {args.nogo_polygon}")
     logging.info(f"{'EGRID file':<{col1}} : {args.egrid}")
