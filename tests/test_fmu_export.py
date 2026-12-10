@@ -14,7 +14,11 @@ from ccs_scripts.aggregate._config import (
     Property,
     Zonation,
 )
-from ccs_scripts.utils.fmu_export import TABLE_INDEX_CONTAINMENT, export_table
+from ccs_scripts.utils.fmu_export import (
+    TABLE_INDEX_CONTAINMENT,
+    _tag_for,
+    export_table,
+)
 
 # Schema-valid GlobalConfiguration (masterdata.smda, model, access.asset) -
 # fmu-dataio auto-discovers this by path convention
@@ -206,3 +210,19 @@ def test_containment_table_exports_with_explicit_table_index(
     assert metadata["data"]["content"] == "co2_migration"
     assert metadata["data"]["table_index"] == TABLE_INDEX_CONTAINMENT
     assert list(pd.read_csv(path).columns) == list(table.columns)
+
+
+@pytest.mark.parametrize(
+    "property_key, expected_unit",
+    [
+        ("co2_mass_total", "t"),
+        ("max_co2_mass_gas_phase", "t"),
+        ("MigrationTime_co2_mass_total", "years"),
+        ("migrationtime_sgas", "years"),
+        ("min_MigrationTime_SGAS", "years"),
+        ("SGAS", ""),
+        ("AMFG", ""),
+    ],
+)
+def test_surface_unit_for_property(property_key, expected_unit):
+    assert _tag_for(property_key).unit == expected_unit

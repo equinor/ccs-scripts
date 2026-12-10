@@ -15,6 +15,8 @@ import pandas as pd
 import xtgeo
 from fmu.dataio import ExportData
 
+from ccs_scripts.aggregate._migration_time import MIGRATION_TIME_PNAME
+
 # Common content type for ccs-scripts table exports:
 TABLE_CONTENT_TYPE = "co2_migration"
 WORKFLOW = "ccs-scripts"
@@ -42,17 +44,24 @@ class ContentTag:
 # against the property part of a surface name, since aggregation-method
 # prefixes (e.g. "mean_", "max_") may precede it.
 _CONTENT_MAP: Dict[str, ContentTag] = {
-    "co2_mass_total": ContentTag("property", "kg"),
-    "co2_mass_dissolved_water_phase": ContentTag("property", "kg"),
-    "co2_mass_dissolved_oil_phase": ContentTag("property", "kg"),
-    "co2_mass_gas_phase": ContentTag("property", "kg"),
-    "co2_mass_trapped_gas_phase": ContentTag("property", "kg"),
-    "co2_mass_free_gas_phase": ContentTag("property", "kg"),
-    "co2_mass_migration_time_total": ContentTag("property"),
+    "co2_mass_total": ContentTag("property", "t"),
+    "co2_mass_dissolved_water_phase": ContentTag("property", "t"),
+    "co2_mass_dissolved_oil_phase": ContentTag("property", "t"),
+    "co2_mass_gas_phase": ContentTag("property", "t"),
+    "co2_mass_trapped_gas_phase": ContentTag("property", "t"),
+    "co2_mass_free_gas_phase": ContentTag("property", "t"),
 }
+
+# Migration time maps are named "MigrationTime_<property>" (see
+# aggregate._migration_time), possibly lowercased and/or with an aggregation
+# prefix. They must be matched before _CONTENT_MAP, since e.g.
+# "MigrationTime_co2_mass_total" would otherwise match "co2_mass_total".
+_MIGRATION_TIME_TAG = ContentTag("property", "years")
 
 
 def _tag_for(property_key: str) -> ContentTag:
+    if MIGRATION_TIME_PNAME.lower() in property_key.lower():
+        return _MIGRATION_TIME_TAG
     for known_key, tag in _CONTENT_MAP.items():
         if property_key.endswith(known_key):
             return tag
