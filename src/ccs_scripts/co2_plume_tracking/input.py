@@ -12,6 +12,7 @@ from ccs_scripts.co2_plume_tracking.utils import (
     Configuration,
 )
 from ccs_scripts.utils.utils import (
+    ExportFormat,
     add_export_format_argument,
     log_input_banner,
     setup_log_configuration,
@@ -93,6 +94,8 @@ def _log_input_configuration(arguments: argparse.Namespace) -> None:
         text = "Not specified, using default"
     else:
         text = arguments.output_csv
+    if arguments.export_format == ExportFormat.FMU_DATAIO:
+        text += " (not used with fmu-dataio)"
     logging.info(f"Output CSV file         : {text}")
     logging.info(f"Export format           : {arguments.export_format}")
     logging.info(f"Threshold gas           : {arguments.threshold_gas}")

@@ -14,6 +14,7 @@ from ccs_scripts.aggregate._config import (
     Zonation,
 )
 from ccs_scripts.aggregate._parser import parse_yaml
+from ccs_scripts.co2_plume_area import co2_plume_area
 from ccs_scripts.utils.fmu_export import (
     TABLE_INDEX_CONTAINMENT,
     _tag_for,
@@ -210,6 +211,39 @@ def test_containment_table_exports_with_explicit_table_index(
     assert metadata["data"]["content"] == "co2_migration"
     assert metadata["data"]["table_index"] == TABLE_INDEX_CONTAINMENT
     assert list(pd.read_csv(path).columns) == list(table.columns)
+
+
+def test_plume_area_fmu_dataio_name_ignores_output_csv(fmu_case_runpath, monkeypatch):
+    """
+    With fmu-dataio the table name is fixed, so a custom --output_csv
+    neither renames the export nor writes the csv file.
+    """
+    monkeypatch.setenv("_ERT_RUNPATH", str(fmu_case_runpath))
+    monkeypatch.setenv("_ERT_REALIZATION_NUMBER", "0")
+    monkeypatch.setenv("_ERT_ITERATION_NUMBER", "0")
+    monkeypatch.chdir(fmu_case_runpath)
+
+    input_path = Path(__file__).resolve().parent / "testdata_co2_plume" / "surfaces"
+    custom_csv = fmu_case_runpath / "custom_name.csv"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "co2_plume_area",
+            str(input_path),
+            "--output_csv",
+            str(custom_csv),
+            "--export_format",
+            "fmu-dataio",
+        ],
+    )
+    assert co2_plume_area.main() == 0
+
+    tables_dir = fmu_case_runpath / "share" / "results" / "tables"
+    metadata_files = list(tables_dir.glob(".*.yml"))
+    assert len(metadata_files) == 1
+    metadata = yaml.safe_load(metadata_files[0].read_text())
+    assert metadata["data"]["name"] == "plume_area"
+    assert not custom_csv.exists()
 
 
 @pytest.mark.parametrize(

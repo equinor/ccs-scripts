@@ -104,10 +104,7 @@ def export_results(
         logging.info("\nExport results through fmu-dataio")
         file_path = export_table(
             df,
-            # Named as the csv file would be: the same table has the same name
-            # with and without fmu-dataio
-            # NBNB-AS: Why use output_csv at all for ExportFormat.FMU_DATAIO?
-            name=Path(output_csv).stem if output_csv else "plume_tracking",
+            name="plume_tracking",
             table_index=TABLE_INDEX_DATE,
             unit="",  # Number of grid cells
         )

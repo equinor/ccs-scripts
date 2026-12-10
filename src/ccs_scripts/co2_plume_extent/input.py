@@ -13,6 +13,7 @@ from ccs_scripts.co2_plume_extent.config import (
 from ccs_scripts.co2_plume_tracking.utils import DEFAULT_THRESHOLD_GAS_MOLE_FRACTION
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import (
+    ExportFormat,
     add_export_format_argument,
     log_input_banner,
     replace_default_ert_dummies,
@@ -150,6 +151,8 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
         text = "Not specified, using default"
     else:
         text = args.output_csv
+    if args.export_format == ExportFormat.FMU_DATAIO:
+        text += " (not used with fmu-dataio)"
     logging.info(f"Output CSV file         : {text}")
     logging.info(f"Export format           : {args.export_format}")
     logging.info(f"Threshold gas           : {args.threshold_gas}")

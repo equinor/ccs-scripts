@@ -216,7 +216,10 @@ def _log_input_configuration(
     )
 
     logging.info(f"\nInput path    : {input_path}")
-    logging.info(f"Output path   : {output_path}")
+    text = output_path
+    if export_format == ExportFormat.FMU_DATAIO:
+        text += " (not used with fmu-dataio)"
+    logging.info(f"Output path   : {text}")
     logging.info(f"Export format : {export_format}\n")
 
 
@@ -368,9 +371,7 @@ def main():
         logging.info("\nExport results through fmu-dataio")
         exported_path = export_table(
             df,
-            # Named as the csv file would be: the same table has the same name
-            # with and without fmu-dataio
-            name=pathlib.Path(output_path).stem,
+            name="plume_area",
             table_index=TABLE_INDEX_DATE,
             unit="m2",
         )

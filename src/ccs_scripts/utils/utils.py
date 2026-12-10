@@ -48,9 +48,6 @@ def str_to_bool(value):
     raise ValueError(format_error(f"{value} is not a valid boolean value"))
 
 
-# NBNB-AS: Why put here instead of directly in parser.add_argument in the scripts?
-#          => Avoids duplication of the argument definition across multiple scripts.
-#          But we duplicate other arguments...
 def add_export_format_argument(parser: argparse.ArgumentParser) -> None:
     """Adds --export_format, which selects how the results table is written.
 
