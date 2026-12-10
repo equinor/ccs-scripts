@@ -15,7 +15,7 @@ from ccs_scripts.co2_plume_tracking.utils import (
     sort_well_names,
 )
 from ccs_scripts.utils.case_type import Co2Proxies
-from ccs_scripts.utils.utils import OUTPUT_FORMAT_FILES, OUTPUT_FORMAT_FMU_DATAIO
+from ccs_scripts.utils.utils import ExportFormat
 
 
 def _log_results(
@@ -88,7 +88,7 @@ def export_results(
     pg_prop_dissolved: Optional[List[List[str]]],
     proxies: Co2Proxies,
     injection_wells: List[InjectionWellData],
-    output_format: str = OUTPUT_FORMAT_FILES,  # NBNB-AS: Remove default here?
+    output_format: ExportFormat = ExportFormat.FILES,  # NBNB-AS: Remove default here?
 ):
     df = _collect_results_into_dataframe(
         dates,
@@ -99,7 +99,7 @@ def export_results(
     )
     _log_results(df)
 
-    if output_format == OUTPUT_FORMAT_FMU_DATAIO:
+    if output_format == ExportFormat.FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
         from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
@@ -109,7 +109,7 @@ def export_results(
             df,
             # Named as the csv file would be: the same table has the same name
             # with and without fmu-dataio
-            name=Path(output_csv).stem if output_csv else "plume_tracking",  # NBNB-AS: Why use output_csv at all for OUTPUT_FORMAT_FMU_DATAIO?
+            name=Path(output_csv).stem if output_csv else "plume_tracking",  # NBNB-AS: Why use output_csv at all for ExportFormat.FMU_DATAIO?
             table_index=TABLE_INDEX_DATE,
             unit="",  # Number of grid cells
         )

@@ -8,6 +8,7 @@ import subprocess
 import sys
 from collections.abc import Iterable
 from datetime import datetime
+from enum import StrEnum
 from typing import Dict, List, Optional, Union
 
 import numpy as np
@@ -16,9 +17,15 @@ import yaml
 THRESHOLD_GAS = 1e-16
 THRESHOLD_DISSOLVED = 1e-16  # Used also in co2_calculation to avoid numerical issues
 
-# NBNB-AS: Duplicate ish of strings in MapOutputFormat => Use common code ?
-OUTPUT_FORMAT_FILES = "files"
-OUTPUT_FORMAT_FMU_DATAIO = "fmu-dataio"
+
+class ExportFormat(StrEnum):
+    """
+    How results (tables and maps) are written: as plain files on disk, or
+    exported through fmu-dataio (with FMU metadata).
+    """
+
+    FILES = "files"
+    FMU_DATAIO = "fmu-dataio"
 
 
 def format_warning(txt: Union[str, Exception]) -> str:
@@ -54,11 +61,12 @@ def add_output_format_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--export_format",
         help="How the results table is written: "
-        f"'{OUTPUT_FORMAT_FILES}' (plain csv file, default) or "
-        f"'{OUTPUT_FORMAT_FMU_DATAIO}' (exported through fmu-dataio, which decides "
+        f"'{ExportFormat.FILES}' (plain csv file, default) or "
+        f"'{ExportFormat.FMU_DATAIO}' (exported through fmu-dataio, which decides "
         "where the file is written and adds FMU metadata).",
-        choices=[OUTPUT_FORMAT_FILES, OUTPUT_FORMAT_FMU_DATAIO],
-        default=OUTPUT_FORMAT_FILES,
+        type=ExportFormat,
+        choices=list(ExportFormat),
+        default=ExportFormat.FILES,
         metavar="<EXPORT_FORMAT>",
     )
 

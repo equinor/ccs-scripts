@@ -13,7 +13,7 @@ from ccs_scripts.co2_containment.input import (
     set_calc_type_from_input_string,
 )
 from ccs_scripts.utils.timer import Timer
-from ccs_scripts.utils.utils import format_warning
+from ccs_scripts.utils.utils import ExportFormat, format_warning
 
 _LOG_PHASE_NAMES = {
     "gas": "gaseous",
@@ -48,6 +48,7 @@ def _reported_phases(
     if include_dissolved_oil:
         phases.append("dissolved_oil")
     return phases
+
 
 # Unit of the amounts in the table, by calculation type. Cell volume is a number of
 # cells, so it has no unit.
@@ -590,7 +591,7 @@ def export_results(
     int_to_region: Optional[List[Optional[str]]],
     gas_split_info: GasSplitInfo,
     readable_output: bool,
-    output_format: str = "files",  # NBNB-AS: Remove default here?
+    output_format: ExportFormat = ExportFormat.FILES,  # NBNB-AS: Remove default here?
 ) -> None:
     """
     Exports the results to a csv file, named according to the calculation type
@@ -604,7 +605,7 @@ def export_results(
     sort_and_replace_nones(containment_data)
     _log_summary_of_results(containment_data, calc_type_input, gas_split_info)
     timer.start("export_results")
-    if output_format == "fmu-dataio":
+    if output_format == ExportFormat.FMU_DATAIO:
         _export_output_with_fmu_dataio(calc_type_input, containment_data)
     else:
         _export_output_to_csv(

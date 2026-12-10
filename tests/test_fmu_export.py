@@ -8,7 +8,6 @@ from ccs_scripts.aggregate import grid3d_aggregate_map
 from ccs_scripts.aggregate._config import (
     ComputeSettings,
     Input,
-    MapOutputFormat,
     MapSettings,
     Output,
     Property,
@@ -19,6 +18,7 @@ from ccs_scripts.utils.fmu_export import (
     _tag_for,
     export_table,
 )
+from ccs_scripts.utils.utils import ExportFormat
 
 # Schema-valid GlobalConfiguration (masterdata.smda, model, access.asset) -
 # fmu-dataio auto-discovers this by path convention
@@ -143,7 +143,7 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
 
     output = Output(
         mapfolder="unused-in-fmu-dataio-mode",
-        output_format=MapOutputFormat.FMU_DATAIO,
+        output_format=ExportFormat.FMU_DATAIO,
     )
     input_ = Input(
         grid=grid_file,

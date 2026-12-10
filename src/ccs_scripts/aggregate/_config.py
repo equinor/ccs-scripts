@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
-from ccs_scripts.utils.utils import format_error
+from ccs_scripts.utils.utils import ExportFormat, format_error
 
 DEFAULT_LOWER_THRESHOLD = 1e-10
 DEFAULT_LOWER_THRESHOLD_DISSOLVED = 0.0005
@@ -25,16 +25,6 @@ class AggregationMethod(Enum):
     MEAN = "mean"
     SUM = "sum"
     DISTRIBUTE = "distribute"
-
-
-class MapOutputFormat(Enum):
-    """
-    Enum representing how maps produced by `grid3d_aggregate_map` are written:
-    as plain files on disk, or exported through fmu-dataio (with FMU metadata).
-    """
-
-    FILES = "files"
-    FMU_DATAIO = "fmu-dataio"
 
 
 @dataclass
@@ -167,16 +157,11 @@ class Output:
     aggregation_tag: bool = True
     gridfolder: Optional[str] = None
     replace_masked_with_zero: bool = True
-    output_format: MapOutputFormat = MapOutputFormat.FILES
+    output_format: ExportFormat = ExportFormat.FILES
 
     def __post_init__(self):
         if isinstance(self.output_format, str):
-            # pylint: disable=no-member
-            self.output_format = MapOutputFormat(self.output_format)
-
-    @property
-    def use_fmu_dataio(self) -> bool:  # NBNB-AS: Need this property, or just check output_format directly?
-        return self.output_format == MapOutputFormat.FMU_DATAIO
+            self.output_format = ExportFormat(self.output_format)
 
 
 @dataclass

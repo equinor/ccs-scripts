@@ -15,7 +15,6 @@ from ccs_scripts.aggregate._config import (
     AggregationMethod,
     ComputeSettings,
     Input,
-    MapOutputFormat,
     MapSettings,
     Output,
     Zonation,
@@ -32,7 +31,7 @@ from ccs_scripts.utils.fmu_export import (
     filter_property_and_date_from_surface_name,
 )
 from ccs_scripts.utils.timer import Timer
-from ccs_scripts.utils.utils import format_error, format_warning
+from ccs_scripts.utils.utils import ExportFormat, format_error, format_warning
 from ccs_scripts.utils.xtgeo_logging import setup_xtgeo_logging
 
 setup_xtgeo_logging()
@@ -351,12 +350,12 @@ def _write_surfaces(
     plot_folder: Optional[str],
     use_plotly: bool,
     replace_masked_with_zero: bool = True,
-    output_format: MapOutputFormat = MapOutputFormat.FILES,
+    output_format: ExportFormat = ExportFormat.FILES,
 ):
     timer = Timer()
     timer.start("write_surfaces")
 
-    if output_format == MapOutputFormat.FMU_DATAIO:
+    if output_format == ExportFormat.FMU_DATAIO:
         logging.info("\nExporting surfaces through fmu-dataio")
     else:
         logging.info("\nWriting to map folder")
@@ -381,13 +380,11 @@ def _write_surfaces(
             # Can ignore xtgeo-warning for few/zero active nodes
             # (can happen for first map, before injection)
             warnings.filterwarnings("ignore", message=r"Number of maps nodes are*")
-            if output_format == MapOutputFormat.FMU_DATAIO:
+            if output_format == ExportFormat.FMU_DATAIO:
                 filter_name, property_key, date = (
                     filter_property_and_date_from_surface_name(surface.name)
                 )
-                exported_path = export_surface(
-                    surface, property_key, date, filter_name
-                )
+                exported_path = export_surface(surface, property_key, date, filter_name)
                 logging.info(f"     Exported     : {exported_path}")
             else:
                 surface.to_file(

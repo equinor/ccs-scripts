@@ -25,7 +25,7 @@ import pandas as pd
 import xtgeo
 
 from ccs_scripts.utils.utils import (
-    OUTPUT_FORMAT_FMU_DATAIO,
+    ExportFormat,
     add_output_format_argument,
     format_error,
     format_warning,
@@ -190,7 +190,7 @@ def calculate_plume_area(path: str, rskey: str) -> Optional[List[List[float]]]:
     return list_out
 
 
-def _read_args() -> Tuple[str, str, str]:
+def _read_args() -> Tuple[str, str, ExportFormat]:
     args = _make_parser().parse_args()
     replace_default_ert_dummies(args, false_list=["no_logging", "debug"], none_list=[])
     setup_log_configuration(args)
@@ -206,7 +206,7 @@ def _read_args() -> Tuple[str, str, str]:
 
 
 def _log_input_configuration(
-    input_path: str, output_path: str, output_format: str
+    input_path: str, output_path: str, output_format: ExportFormat
 ) -> None:
     log_input_banner(
         __file__,
@@ -364,7 +364,7 @@ def main():
     _log_results(df)
 
     # NBNB-AS: Testing df is not None twice, could be simplified
-    if df is not None and output_format == OUTPUT_FORMAT_FMU_DATAIO:
+    if df is not None and output_format == ExportFormat.FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
         from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table

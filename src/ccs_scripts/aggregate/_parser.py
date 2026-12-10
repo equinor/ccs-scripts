@@ -27,6 +27,7 @@ from ccs_scripts.aggregate._config import (
     ZProperty,
 )
 from ccs_scripts.utils.utils import (
+    ExportFormat,
     format_error,
     format_warning,
     replace_default_ert_dummies,
@@ -170,7 +171,7 @@ def process_arguments(arguments, map_type: str) -> RootConfig:
         replacements,
         map_type,
     )
-    if not config.output.use_fmu_dataio:
+    if config.output.output_format != ExportFormat.FMU_DATAIO:
         _check_directories(config.output.mapfolder)
     _check_thresholds(config)
     return config

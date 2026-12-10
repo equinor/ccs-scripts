@@ -15,7 +15,7 @@ from ccs_scripts.co2_plume_extent.config import (
 )
 from ccs_scripts.co2_plume_tracking.utils import InjectionWellData, sort_well_names
 from ccs_scripts.utils.timer import Timer
-from ccs_scripts.utils.utils import OUTPUT_FORMAT_FILES, OUTPUT_FORMAT_FMU_DATAIO
+from ccs_scripts.utils.utils import ExportFormat
 
 
 def _find_output_file(output: Optional[str], case: str):
@@ -153,7 +153,7 @@ def export_results(
     config: Configuration,
     output_csv: Optional[str],
     case: str,
-    output_format: str = OUTPUT_FORMAT_FILES,
+    output_format: ExportFormat = ExportFormat.FILES,
 ):
     timer = Timer()
     timer.start("export_results")
@@ -165,7 +165,7 @@ def export_results(
     _log_results(df)
     _log_results_detailed(df)
 
-    if output_format == OUTPUT_FORMAT_FMU_DATAIO:
+    if output_format == ExportFormat.FMU_DATAIO:
         # Imported here so that fmu-dataio is only needed when it is used
         # pylint: disable-next=import-outside-toplevel
         from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
@@ -175,7 +175,7 @@ def export_results(
             df.fillna(0.0),  # As na_rep="0.0" in the csv file
             # Named as the csv file would be: the same table has the same name
             # with and without fmu-dataio
-            name=Path(output_csv).stem if output_csv else "plume_extent",  # NBNB-AS: Why use output_csv at all for OUTPUT_FORMAT_FMU_DATAIO?
+            name=Path(output_csv).stem if output_csv else "plume_extent",  # NBNB-AS: Why use output_csv at all for ExportFormat.FMU_DATAIO?
             table_index=TABLE_INDEX_DATE,
             unit="m",
         )
