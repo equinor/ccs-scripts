@@ -212,19 +212,24 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
     logging.info("  Option 3:")
     logging.info(f"{'    Pixel-to-cell-size ratio':<{col1}} : {ms.pixel_to_cell_ratio}")
 
-    if map_type == "aggregate" and (config_.all_lgrs or len(config_.lgr_settings) > 0):
+    if map_type == "aggregate":
         logging.info("\nLGR maps (in <map folder>/lgr/<LGR name>):")
-        if config_.all_lgrs:
-            logging.info(f"{'  - LGR':<{col1}} : all LGRs in the grid")
+        if not config_.lgr_maps:
+            logging.info(f"{'  - LGRs':<{col1}} : none ('lgr_settings: no')")
+        else:
+            inherited = MapSettings(pixel_to_cell_ratio=ms.pixel_to_cell_ratio)
+            logging.info(f"{'  - LGRs':<{col1}} : all LGRs in the grid")
             logging.info(
-                f"{'    Map settings':<{col1}} : {_map_settings_str(MapSettings())}"
+                f"{'    Map settings':<{col1}} : {_map_settings_str(inherited)}"
             )
-        for lgr in config_.lgr_settings:
-            logging.info(f"{'  - LGR':<{col1}} : {lgr.name}")
-            logging.info(
-                f"{'    Map settings':<{col1}} : "
-                f"{_map_settings_str(lgr.mapsettings)}"
-            )
+            for lgr in config_.lgr_settings:
+                if lgr.mapsettings is None:
+                    continue
+                logging.info(f"{'  - LGR':<{col1}} : {lgr.name}")
+                logging.info(
+                    f"{'    Map settings':<{col1}} : "
+                    f"{_map_settings_str(lgr.mapsettings)}"
+                )
 
     cms = config_.co2_mass_settings
     if map_type == "co2_mass" and cms is not None:

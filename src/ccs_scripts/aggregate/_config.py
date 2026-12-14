@@ -150,10 +150,13 @@ class MapSettings:
 
 @dataclass
 class LgrMapSettings:
-    """Maps for one LGR, written to a subfolder of the map folder named after it."""
+    """
+    Map settings for the maps of one LGR. Without them, the maps of an LGR use the
+    pixel-to-cell-size ratio of the main maps.
+    """
 
     name: str
-    mapsettings: MapSettings = field(default_factory=MapSettings)
+    mapsettings: Optional[MapSettings] = None
 
     def __post_init__(self):
         self.name = str(self.name)
@@ -187,5 +190,5 @@ class RootConfig:
     co2_mass_settings: Optional[CO2MassSettings] = None
     migration_time_settings: Optional[MigrationTimeSettings] = None
     lgr_settings: List[LgrMapSettings] = field(default_factory=list)
-    # "lgr_settings: yes" in the config file: maps for all LGRs in the grid
-    all_lgrs: bool = False
+    # Maps of all LGRs in the grid; off with "lgr_settings: no" in the config file
+    lgr_maps: bool = True

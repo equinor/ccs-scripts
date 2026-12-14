@@ -396,20 +396,7 @@ def generate_from_config(config: _config.RootConfig):
     Wrapper around `generate_maps` based on a configuration object (RootConfig)
     """
     # Read LGR grids first, so that unknown LGR names fail before any map is made
-    lgr_grids: Dict[str, xtgeo.Grid] = {}
-    if config.all_lgrs:
-        lgr_grids = read_lgr_grids(config.input.grid)
-        if not lgr_grids:
-            logging.warning(
-                format_warning(
-                    f"WARNING: 'lgr_settings' is yes, but {config.input.grid} has no "
-                    "LGRs. No LGR maps are made."
-                )
-            )
-    elif config.lgr_settings:
-        lgr_grids = read_lgr_grids(
-            config.input.grid, [lgr.name for lgr in config.lgr_settings]
-        )
+    lgr_grids = _read_lgr_grids_for_maps(config) if config.lgr_maps else {}
     generate_maps(
         config.input,
         config.zonation,
@@ -421,25 +408,46 @@ def generate_from_config(config: _config.RootConfig):
         generate_lgr_maps(config, lgr_grids)
 
 
+def _read_lgr_grids_for_maps(config: _config.RootConfig) -> Dict[str, xtgeo.Grid]:
+    """
+    The LGRs of the grid, as standalone grids. LGRs are only read from EGRID files;
+    other grid files give no LGR maps.
+    """
+    grid_file = config.input.grid
+    listed = [lgr.name for lgr in config.lgr_settings]
+    if pathlib.Path(grid_file).suffix.upper() != ".EGRID":
+        if listed:
+            error_text = (
+                f"'lgr_settings' lists LGR(s) {', '.join(listed)}, but LGRs are "
+                f"only read from EGRID files, and the grid is {grid_file}."
+            )
+            raise ValueError(format_error(error_text))
+        logging.info("\nNo LGR maps: LGRs are only read from EGRID files.")
+        return {}
+    lgr_grids = read_lgr_grids(grid_file)
+    missing = [name for name in listed if name not in lgr_grids]
+    if missing:
+        error_text = (
+            f"LGR(s) in 'lgr_settings' not found in {grid_file}: "
+            f"{', '.join(missing)}. Available LGRs: {', '.join(lgr_grids) or 'none'}."
+        )
+        raise ValueError(format_error(error_text))
+    return lgr_grids
+
+
 def generate_lgr_maps(
     config: _config.RootConfig, lgr_grids: Dict[str, xtgeo.Grid]
 ) -> None:
     """
-    Write maps of each LGR in `lgr_grids` to <mapfolder>/lgr/<LGR name>, with map
-    settings from `lgr_settings` (default map settings for
-    LGRs not listed there). LGR cell values are read from the UNRST file, so only
-    properties from UNRST files are mapped, and only for the whole LGR (no zones).
+    Write maps of each LGR in `lgr_grids` to <mapfolder>/lgr/<LGR name>. LGR cell
+    values are read from the UNRST file, so only properties from UNRST files are
+    mapped, and only for the whole LGR (no zones). The map settings of an LGR are
+    those in `lgr_settings`, or else the pixel-to-cell-size ratio of the main maps.
     """
-    specs = _lgr_property_specs(config.input.properties)
+    specs, skipped = _lgr_property_specs(config.input.properties)
+    _log_lgr_maps_summary(list(lgr_grids), specs, skipped, config.computesettings.zone)
     if not specs:
         return
-    if config.computesettings.zone:
-        logging.warning(
-            format_warning(
-                "WARNING: Zones are not supported for LGR maps; "
-                "only maps for all of each LGR are made."
-            )
-        )
     computesettings = dataclasses.replace(config.computesettings, all=True, zone=False)
     sections = read_lgr_sections(config.input.grid)
     active_masks = {s.name: s.active_mask for s in sections}
@@ -448,7 +456,12 @@ def generate_lgr_maps(
         read_lgr_unrst_property(spec.source, str(spec.name), dates, sections)
         for spec in specs
     ]
-    map_settings = {lgr.name: lgr.mapsettings for lgr in config.lgr_settings}
+    map_settings = {
+        lgr.name: lgr.mapsettings
+        for lgr in config.lgr_settings
+        if lgr.mapsettings is not None
+    }
+    inherited = MapSettings(pixel_to_cell_ratio=config.mapsettings.pixel_to_cell_ratio)
     for name, lgr_grid in lgr_grids.items():
         logging.info(f"\nGenerating maps for LGR {name}")
         properties: List[xtgeo.GridProperty] = []
@@ -475,7 +488,7 @@ def generate_lgr_maps(
             Input(grid=config.input.grid, dates=config.input.dates),
             Zonation(),
             computesettings,
-            map_settings.get(name, MapSettings()),
+            map_settings.get(name, inherited),
             _lgr_output(config.output, name),
             preloaded_properties=properties,
             preloaded_grid=lgr_grid,
@@ -484,19 +497,34 @@ def generate_lgr_maps(
 
 def _lgr_property_specs(
     properties: Optional[List[_config.Property]],
-) -> List[_config.Property]:
-    specs = []
+) -> Tuple[List[_config.Property], List[str]]:
+    """
+    The properties that can be mapped for LGRs (named and from an UNRST file), and
+    the names of the other properties.
+    """
+    specs: List[_config.Property] = []
+    skipped: List[str] = []
     for spec in _distribute_config_property(properties) or []:
         if spec.name is None or not spec.source.upper().endswith(".UNRST"):
-            logging.warning(
-                format_warning(
-                    f"WARNING: Skipping {spec.name or spec.source} for LGR maps. "
-                    "LGR maps need a property name and an UNRST source."
-                )
-            )
+            skipped.append(str(spec.name or pathlib.Path(spec.source).name))
             continue
         specs.append(spec)
-    return specs
+    return specs, skipped
+
+
+def _log_lgr_maps_summary(
+    lgr_names: List[str],
+    specs: List[_config.Property],
+    skipped: List[str],
+    zones: bool,
+) -> None:
+    mapped = ", ".join(str(spec.name) for spec in specs) or "none"
+    txt = f"\nLGR maps ({', '.join(lgr_names)}): {mapped}"
+    if skipped:
+        txt += f"; skipped {', '.join(skipped)} (not from an UNRST file)"
+    if zones and specs:
+        txt += "; 'all' only (no zones)"
+    logging.info(txt)
 
 
 def _lgr_output(output: Output, lgr_name: str) -> Output:
