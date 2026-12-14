@@ -213,7 +213,9 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
     logging.info(f"{'    Pixel-to-cell-size ratio':<{col1}} : {ms.pixel_to_cell_ratio}")
 
     if map_type == "aggregate":
-        logging.info("\nLGR maps (in <map folder>/lgr/<LGR name>):")
+        logging.info(
+            "\nLGR maps (in the map folder, named lgr-<LGR name>-all--<property>...):"
+        )
         if not config_.lgr_maps:
             logging.info(f"{'  - LGRs':<{col1}} : none ('lgr_settings: no')")
         else:

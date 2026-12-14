@@ -28,6 +28,7 @@ from ccs_scripts.aggregate._parser import (
 )
 from ccs_scripts.aggregate._utils import log_input_configuration
 from ccs_scripts.utils.lgr import (
+    lgr_map_name_prefix,
     lgr_values_to_gridprop,
     read_lgr_grids,
     read_lgr_sections,
@@ -40,9 +41,6 @@ from ccs_scripts.utils.xtgeo_logging import setup_xtgeo_logging
 setup_xtgeo_logging()
 
 _XTG = XTGeoDialog()
-
-# LGR maps go to <mapfolder>/lgr/<LGR name>; webviz looks for LGR maps there
-LGR_MAP_FOLDER = "lgr"
 
 
 def write_plot_using_plotly(surf: xtgeo.RegularSurface, filename: pathlib.Path):
@@ -158,9 +156,11 @@ def generate_maps(
     output: Output,
     preloaded_properties: Optional[List[xtgeo.GridProperty]] = None,
     preloaded_grid: Optional[xtgeo.Grid] = None,
+    name_prefix: str = "",
 ):
     """
-    Calculate and write aggregated property maps to file
+    Calculate and write aggregated property maps to file. The map names start with
+    `name_prefix`.
     """
     timer = Timer()
     _check_input(computesettings)
@@ -232,7 +232,7 @@ def generate_maps(
         ]
     if computesettings.aggregate_map:
         surfs = _ndarray_to_regsurfs(
-            [f[0] for f in _filters],
+            [name_prefix + f[0] for f in _filters],
             prop_tags,
             xn,
             yn,
@@ -254,7 +254,7 @@ def generate_maps(
             [np.where(np.isfinite(p), 1, 0) for p in map_] for map_ in p_maps
         ]
         surfs_indicator = _ndarray_to_regsurfs(
-            [f[0] for f in _filters],
+            [name_prefix + f[0] for f in _filters],
             prop_tags_indicator,
             xn,
             yn,
@@ -439,9 +439,10 @@ def generate_lgr_maps(
     config: _config.RootConfig, lgr_grids: Dict[str, xtgeo.Grid]
 ) -> None:
     """
-    Write maps of each LGR in `lgr_grids` to <mapfolder>/lgr/<LGR name>. LGR cell
-    values are read from the UNRST file, so only properties from UNRST files are
-    mapped, and only for the whole LGR (no zones). The map settings of an LGR are
+    Write maps of each LGR in `lgr_grids` to the map folder, named
+    lgr-<LGR name>-all--<property>--<date>. LGR cell values are read from the UNRST
+    file, so only properties from UNRST files are mapped, and only for the whole LGR
+    (no zones). The map settings of an LGR are
     those in `lgr_settings`, or else the pixel-to-cell-size ratio of the main maps.
     """
     specs, skipped = _lgr_property_specs(config.input.properties)
@@ -489,9 +490,10 @@ def generate_lgr_maps(
             Zonation(),
             computesettings,
             map_settings.get(name, inherited),
-            _lgr_output(config.output, name),
+            config.output,
             preloaded_properties=properties,
             preloaded_grid=lgr_grid,
+            name_prefix=lgr_map_name_prefix(name),
         )
 
 
@@ -525,22 +527,6 @@ def _log_lgr_maps_summary(
     if zones and specs:
         txt += "; 'all' only (no zones)"
     logging.info(txt)
-
-
-def _lgr_output(output: Output, lgr_name: str) -> Output:
-    map_folder = pathlib.Path(output.mapfolder) / LGR_MAP_FOLDER / lgr_name
-    map_folder.mkdir(parents=True, exist_ok=True)
-    plot_folder = None
-    if output.plotfolder is not None:
-        plot_folder = pathlib.Path(output.plotfolder) / LGR_MAP_FOLDER / lgr_name
-        # Missing plot folder: no plots, with a warning when writing the surfaces
-        if pathlib.Path(output.plotfolder).is_dir():
-            plot_folder.mkdir(parents=True, exist_ok=True)
-    return dataclasses.replace(
-        output,
-        mapfolder=str(map_folder),
-        plotfolder=None if plot_folder is None else str(plot_folder),
-    )
 
 
 def _apply_lower_thresholds(

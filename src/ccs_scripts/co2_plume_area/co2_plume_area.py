@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 import xtgeo
 
+from ccs_scripts.utils.lgr import LGR_MAP_PREFIX
 from ccs_scripts.utils.utils import (
     format_error,
     format_warning,
@@ -110,13 +111,23 @@ def _find_formations(search_path: str, rskey: str) -> Optional[Tuple[np.ndarray,
         return None
 
     formation_list = []
+    lgr_maps = False
     for file in glob.glob(search_path + "*max_" + rskey_updated + "*.gri"):
         fm_name = pathlib.Path(file).stem.split("--")[0]
+        # Maps of LGRs cover parts of the main grid, whose maps already count them
+        if fm_name.lower().startswith(LGR_MAP_PREFIX):
+            lgr_maps = True
+            continue
 
         if fm_name in formation_list:
             pass
         else:
             formation_list.append(fm_name)
+    if lgr_maps:
+        logging.info(f"Skipping LGR maps ({LGR_MAP_PREFIX}*) for {rskey_updated}.")
+    if not formation_list:
+        logging.info(f"No surface files found for {rskey}.")
+        return None
 
     return np.array(formation_list), rskey_updated
 

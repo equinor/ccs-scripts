@@ -13,6 +13,15 @@ from ccs_scripts.utils.utils import format_error, format_warning
 _EGRID_HEADER_KEYWORDS = ("FILEHEAD", "MAPUNITS", "MAPAXES", "GRIDUNIT")
 _LGR_GRID_KEYWORDS = ("GRIDHEAD", "COORD", "ZCORN", "ACTNUM")
 
+# Maps of an LGR are named lgr-<LGR name>-<zone>--<property>--<date>, in the same
+# folder as the maps of the main grid. Webviz recognizes LGR maps by this prefix.
+LGR_MAP_PREFIX = "lgr-"
+
+
+def lgr_map_name_prefix(lgr_name: str) -> str:
+    """Prefix of the names of the maps of an LGR."""
+    return f"{LGR_MAP_PREFIX}{lgr_name}-"
+
 
 @dataclass
 class LGRSection:
