@@ -592,11 +592,8 @@ def export_results(
     Exports the results to a csv file, named according to the calculation type
     (mass / cell_volume / actual_volume), and also in a more readable format.
     With export_format "fmu-dataio" the table is exported through fmu-dataio
-    instead of being written to out_dir. The readable format is still written there.
+    instead of being written to out_dir, and the readable format is not written.
     """
-    # NBNB-AS: The readable format should not be written to out_dir is
-    #          export_format is "fmu-dataio" ?
-    #          I don't think we should have additional output in out_dir ?
     timer = Timer()
     sort_and_replace_nones(containment_data)
     _log_summary_of_results(containment_data, calc_type_input, gas_split_info)
@@ -609,7 +606,14 @@ def export_results(
             calc_type_input,
             containment_data,
         )
-    if readable_output:
+    if readable_output and export_format == ExportFormat.FMU_DATAIO:
+        logging.warning(
+            format_warning(
+                "WARNING: Readable output is not supported with export format "
+                f"'{ExportFormat.FMU_DATAIO}' => No readable output file is written"
+            )
+        )
+    elif readable_output:
         df_old_output = _convert_data_frame(
             containment_data,
             int_to_zone,

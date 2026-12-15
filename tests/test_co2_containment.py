@@ -212,6 +212,36 @@ def test_exported_mass_csv_has_disjoint_phases(
         assert np.allclose(result.loc[result["phase"] == phase, "amount"], 0.0)
 
 
+def test_readable_output_not_written_with_fmu_dataio(tmp_path: Path, monkeypatch):
+    exported_names = []
+    monkeypatch.setattr(
+        "ccs_scripts.co2_containment.output.export_table",
+        lambda table, name, **kwargs: exported_names.append(name) or "",
+    )
+    containment_data = calculate_containment(
+        co2_data=_co2_data_with_all_gas_splits(),
+        cont_polygon=shapely.geometry.box(-1, -1, 1, 1),
+        nogo_polygon=None,
+        calc_type=CalculationType.MASS,
+        int_to_zone=None,
+        int_to_region=None,
+        gas_split_info=GasSplitInfo(),
+    )
+    export_results(
+        containment_data,
+        "mass",
+        str(tmp_path),
+        None,
+        None,
+        GasSplitInfo(),
+        readable_output=True,
+        export_format=ExportFormat.FMU_DATAIO,
+    )
+
+    assert exported_names == ["plume_mass"]
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_simple_cube_grid():
     """
     Test simple cube grid. Testing result for last date.

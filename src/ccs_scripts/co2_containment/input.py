@@ -25,6 +25,7 @@ from ccs_scripts.co2_plume_tracking.utils import (
 )
 from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import (
+    ExportFormat,
     add_export_format_argument,
     format_error,
     format_warning,
@@ -312,7 +313,7 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--readable_output",
         help="Generate output text-file that is easier to parse than the standard"
-        " output.",
+        " output. Not used with --export_format fmu-dataio.",
         type=str_to_bool,
         nargs="?",
         const=True,
@@ -612,6 +613,8 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
     readable_output_str = (
         "yes" if args.readable_output is not None and args.readable_output else "no"
     )
+    if readable_output_str == "yes" and args.export_format == ExportFormat.FMU_DATAIO:
+        readable_output_str += " (not used with fmu-dataio)"
     logging.info(f"{'Readable output':<{col1}} : " f"{readable_output_str}")
     config_plume_tracking_str = (
         args.config_plume_tracking if args.config_plume_tracking != "" else "-"
