@@ -44,6 +44,9 @@ warnings.filterwarnings("ignore", "Unknown simulator code -1", UserWarning)
 
 setup_xtgeo_logging()
 
+# Properties of dissolved CO2: lower threshold for migration time maps
+DISSOLVED_PROPERTIES = ("AMFG", "AMFS", "AMF2", "XMF2")
+
 
 def parse_arguments(arguments, map_type: str):
     """
@@ -208,22 +211,14 @@ def parse_yaml(
         for p in config["input"]["properties"]:
             if "lower_threshold" not in p and "name" in p:
                 if isinstance(p["name"], str):
-                    if p["name"] in [
-                        "AMFG",
-                        "XMF2",
-                        "AMFS",
-                    ]:
+                    if p["name"] in DISSOLVED_PROPERTIES:
                         p["lower_threshold"] = str(DEFAULT_LOWER_THRESHOLD_DISSOLVED)
                 elif isinstance(p["name"], list):
                     p["lower_threshold"] = [str(DEFAULT_LOWER_THRESHOLD)] * len(
                         p["name"]
                     )
                     for i in range(len(p["name"])):
-                        if p["name"][i] in [
-                            "AMFG",
-                            "XMF2",
-                            "AMFS",
-                        ]:
+                        if p["name"][i] in DISSOLVED_PROPERTIES:
                             p["lower_threshold"][i] = str(
                                 DEFAULT_LOWER_THRESHOLD_DISSOLVED
                             )

@@ -11,6 +11,7 @@ import xtgeo
 from xtgeo.common import XTGeoDialog
 
 from ccs_scripts.aggregate import _config, _grid_aggregation
+from ccs_scripts.aggregate._co2_proxies import add_co2_proxy_properties
 from ccs_scripts.aggregate._config import (
     AggregationMethod,
     ComputeSettings,
@@ -494,6 +495,9 @@ def main(arguments=None):
     config_ = process_arguments(arguments, map_type="aggregate")
     config_.input.properties = _distribute_config_property(config_.input.properties)
     log_input_configuration(config_, map_type="aggregate")
+    config_.input.properties = add_co2_proxy_properties(
+        config_.input.properties, "aggregate"
+    )
     generate_from_config(config_)
 
     timer.stop("total")

@@ -13,6 +13,7 @@ from ccs_scripts.aggregate import (
     _parser,
     grid3d_aggregate_map,
 )
+from ccs_scripts.aggregate._co2_proxies import add_co2_proxy_properties
 from ccs_scripts.aggregate._config import DEFAULT_LOWER_THRESHOLD, RootConfig
 from ccs_scripts.aggregate._utils import log_input_configuration
 from ccs_scripts.aggregate.grid3d_aggregate_map import _distribute_config_property
@@ -180,6 +181,9 @@ def _init_timer():
 def generate_from_config(config_: _config.RootConfig):
     _check_config(config_)
     log_input_configuration(config_, map_type="migration_time")
+    config_.input.properties = add_co2_proxy_properties(
+        config_.input.properties, "migration_time", MIGRATION_TIME_PROPERTIES
+    )
 
     # NBNB-AS: Handle somewhere else?:
     assert config_.input.properties is not None, "Properties must be defined"
