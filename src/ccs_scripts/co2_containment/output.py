@@ -51,9 +51,8 @@ def _reported_phases(
     return phases
 
 
-# Unit of the amounts in the table, by calculation type. Cell volume is a number of
-# cells, so it has no unit.
-_FMU_DATAIO_UNITS = {"mass": "t", "actual_volume": "m3", "cell_volume": ""}
+# Unit of the amounts in the table, by calculation type:
+_FMU_DATAIO_UNITS = {"mass": "t", "actual_volume": "m3", "cell_volume": "m3"}
 
 
 def _merge_date_rows(
