@@ -498,7 +498,9 @@ def _check_input(arguments: argparse.Namespace):
         )
         raise InputError(format_error(error_text))
 
-    if not os.path.isdir(arguments.out_dir):
+    if arguments.export_format != ExportFormat.FMU_DATAIO and not os.path.isdir(
+        arguments.out_dir
+    ):
         warning_text = "Output directory doesn't exist. Creating a new folder."
         logging.warning(format_warning(warning_text))
         os.mkdir(arguments.out_dir)
@@ -578,7 +580,10 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
     unit_str = "tons" if args.calc_type_input == "mass" else "cubic metres"
     logging.info(f"{'Unit':<{col1}} : {unit_str}")
     logging.info(f"{'Root directory':<{col1}} : {args.root_dir}")
-    logging.info(f"{'Output directory':<{col1}} : {args.out_dir}")
+    out_dir_str = args.out_dir
+    if args.export_format == ExportFormat.FMU_DATAIO:
+        out_dir_str += " (not used with fmu-dataio)"
+    logging.info(f"{'Output directory':<{col1}} : {out_dir_str}")
     logging.info(f"{'Export format':<{col1}} : {args.export_format}")
     logging.info(f"{'Containment polygon':<{col1}} : {args.containment_polygon}")
     logging.info(f"{'No-go polygon':<{col1}} : {args.nogo_polygon}")
