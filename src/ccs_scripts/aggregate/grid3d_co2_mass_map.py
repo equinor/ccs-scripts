@@ -253,7 +253,7 @@ def _init_timer():
         "extract_properties": "Aggregate: Extract properties from files",
         "aggregate_maps": "Aggregate: Aggregate 3D grid to 2D maps",
         "ndarray_to_regsurfs": "Aggregate: Convert results to xtgeo.RegularSurface",
-        "write_surfaces": "Aggregate: Write maps to files",
+        "write_surfaces": "Aggregate: Export maps",
         "logging": "Various logging",
     }
 
