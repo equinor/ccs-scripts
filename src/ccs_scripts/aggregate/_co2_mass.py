@@ -13,7 +13,12 @@ from ccs_scripts.co2_containment.co2_calculation import (
     Co2DataAtTimeStep,
 )
 from ccs_scripts.utils.case_type import Scenario
-from ccs_scripts.utils.utils import format_error
+from ccs_scripts.utils.fmu_export import (
+    CO2_MASS_GRID_NAME,
+    export_grid,
+    export_grid_property,
+)
+from ccs_scripts.utils.utils import ExportFormat, format_error
 from ccs_scripts.utils.xtgeo_logging import setup_xtgeo_logging
 
 setup_xtgeo_logging()
@@ -46,8 +51,11 @@ def translate_co2data_to_gridproperties(
     """
     Convert CO2 data into in-memory 3D GridProperty objects.
 
-    When ``grid_out_dir`` is set, also write one EGRID/UNRST pair containing
-    the selected mass properties. The returned properties are unchanged.
+    When ``grid_out_dir`` is set, also write the selected mass properties as 3D
+    grid files: with the special value "fmu-dataio" the grid and the properties
+    are exported through fmu-dataio (ROFF files with FMU metadata), any other
+    value is a folder for one plain EGRID/UNRST pair. The returned properties
+    are unchanged.
     """
     maps = co2_mass_settings.maps
     if maps is None:
@@ -80,7 +88,9 @@ def translate_co2data_to_gridproperties(
             out.append(tmp_props[MapName.MASSFGAS])
             out.append(tmp_props[MapName.MASSTGAS])
 
-    if grid_out_dir is not None:
+    if grid_out_dir == ExportFormat.FMU_DATAIO:
+        _export_gridproperties_with_fmu_dataio(out, grid)
+    elif grid_out_dir is not None:
         _write_gridproperties(
             out,
             grid,
@@ -90,6 +100,23 @@ def translate_co2data_to_gridproperties(
             date_indices,
         )
     return out
+
+
+def _export_gridproperties_with_fmu_dataio(
+    properties: list[xtgeo.GridProperty],
+    grid: xtgeo.Grid,
+) -> None:
+    """
+    Export the grid and the selected in-memory properties through fmu-dataio,
+    which decides where the ROFF files are written and adds FMU metadata. Each
+    property is linked to the exported grid.
+    """
+    logger.info("\nExporting 3D grid and CO2 mass properties through fmu-dataio")
+    grid_path = export_grid(grid, CO2_MASS_GRID_NAME)
+    logger.info("     Exported     : %s", grid_path)
+    for prop in properties:
+        exported_path = export_grid_property(prop, prop.name, grid_path, prop.date)
+        logger.info("     Exported     : %s", exported_path)
 
 
 def _write_gridproperties(

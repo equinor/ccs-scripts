@@ -76,7 +76,12 @@ def log_input_configuration(config_: RootConfig, map_type: str = "aggregate") ->
         logging.info(f"{'  Plot folder':<{col1}} : - (plot export not selected)")
 
     if map_type == "co2_mass":
-        if op.gridfolder is not None:
+        if op.gridfolder == ExportFormat.FMU_DATAIO:
+            logging.info(
+                f"{'  Grid folder':<{col1}} : {op.gridfolder} "
+                "(export through fmu-dataio with FMU metadata activated)"
+            )
+        elif op.gridfolder is not None:
             logging.info(f"{'  Grid folder':<{col1}} : {op.gridfolder}")
             if not os.path.isabs(op.gridfolder):
                 logging.info(

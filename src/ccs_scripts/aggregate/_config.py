@@ -157,6 +157,9 @@ class Output:
     plotfolder: Optional[str] = None
     use_plotly: bool = False
     aggregation_tag: bool = True
+    # Folder for plain 3D grid files (one EGRID/UNRST pair, co2 mass maps only).
+    # The special value "fmu-dataio" exports the 3D grid and properties through
+    # fmu-dataio (ROFF files with FMU metadata). None (default): no 3D output.
     gridfolder: Optional[str] = None
     replace_masked_with_zero: bool = True
 

@@ -2,8 +2,8 @@
 
 No fmu-dataio "Standard Result" schema exists for CCS/CO2 content yet, so this is
 deliberately freeform ExportData usage (content="property"), not a custom
-serializer - fmu-dataio itself already knows how to handle xtgeo.RegularSurface
-(and, for future use, pandas.DataFrame and xtgeo.Grid/GridProperty) objects.
+serializer - fmu-dataio itself already knows how to handle xtgeo.RegularSurface,
+pandas.DataFrame and xtgeo.Grid/GridProperty objects.
 Extend _CONTENT_MAP when a new property is added; keep the content decision here
 instead of scattering string checks elsewhere.
 """
@@ -20,6 +20,11 @@ from ccs_scripts.aggregate._migration_time import MIGRATION_TIME_PNAME
 # Common content type for ccs-scripts table exports:
 TABLE_CONTENT_TYPE = "co2_migration"
 WORKFLOW = "ccs-scripts"
+
+# Name of the exported 3D grid holding the CO2 mass properties. Grids are looked
+# up by name, so it must be unique within a realization, and in particular differ
+# from the simulation case name sim2sumo uses for the grid it uploads.
+CO2_MASS_GRID_NAME = "co2_mass_grid"
 
 # Index (key) columns of the exported tables:
 TABLE_INDEX_DATE = ["date"]  # plume_extent, plume_area, plume_tracking
@@ -106,6 +111,54 @@ def export_surface(
         workflow=WORKFLOW,
     )
     return str(exporter.export(surface))
+
+
+def export_grid(grid: xtgeo.Grid, name: str) -> str:
+    """Export a 3D grid geometry through fmu-dataio (as a ROFF file) and return
+    the path it was written to.
+
+    The returned path is what export_grid_property needs as geometry.
+    """
+    exporter = ExportData(
+        content="depth",
+        name=name,
+        vertical_domain="depth",
+        workflow=WORKFLOW,
+    )
+    return str(exporter.export(grid))
+
+
+def export_grid_property(
+    grid_property: xtgeo.GridProperty,
+    property_key: str,
+    geometry: str,
+    date: Optional[str] = None,
+) -> str:
+    """Export a 3D grid property through fmu-dataio (as a ROFF file) and return
+    the path it was written to.
+
+    geometry is the path to the grid the property belongs to, as returned by
+    export_grid. The link is stored in the metadata, and is what consumers
+    (e.g. Webviz) use to find the properties of a grid.
+
+    The property is identified by name (property_key) and date, so the date
+    must not be part of property_key.
+    """
+    tag = _tag_for(property_key)
+    exporter = ExportData(
+        content=tag.content,
+        content_metadata={
+            "attribute": property_key,
+            "is_discrete": grid_property.isdiscrete,
+        },
+        name=property_key,
+        unit=tag.unit,
+        vertical_domain="depth",
+        timedata=[[date]] if date else None,
+        geometry=geometry,
+        workflow=WORKFLOW,
+    )
+    return str(exporter.export(grid_property))
 
 
 def export_table(

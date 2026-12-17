@@ -435,6 +435,12 @@ formation).
 A yaml config file is the input file to co2_mass_maps. Through this file
 the user can decide on which dates, phases or formations the maps are
 produced. See tests/yaml for examples of yaml files.
+
+The CO2 mass can also be exported as 3D grid properties, by setting
+<GRIDFOLDER> (or gridfolder in the output section of the yaml file). With a
+folder the 3D grids are written as one EGRID/UNRST pair. With the special
+value fmu-dataio, the grid and one property per date and phase are exported
+through fmu-dataio, as ROFF files with FMU metadata.
 """
 
 

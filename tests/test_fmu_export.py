@@ -1,26 +1,33 @@
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
+import xtgeo
 import yaml
 
-from ccs_scripts.aggregate import grid3d_aggregate_map
+from ccs_scripts.aggregate import grid3d_aggregate_map, grid3d_co2_mass_map
 from ccs_scripts.aggregate._config import (
+    AggregationMethod,
+    CO2MassSettings,
     ComputeSettings,
     Input,
     MapSettings,
     Output,
     Property,
+    RootConfig,
     Zonation,
 )
 from ccs_scripts.aggregate._parser import parse_yaml
 from ccs_scripts.co2_plume_area import co2_plume_area
 from ccs_scripts.utils.fmu_export import (
+    CO2_MASS_GRID_NAME,
     TABLE_INDEX_CONTAINMENT,
     _tag_for,
     export_table,
 )
 from ccs_scripts.utils.utils import ExportFormat
+from tests.test_co2_mass_maps import adapt_reek_grid_for_co2_mass_map_test
 
 # Schema-valid GlobalConfiguration (masterdata.smda, model, access.asset) -
 # fmu-dataio auto-discovers this by path convention
@@ -178,6 +185,80 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
     assert metadata["fmu"]["realization"]["name"] == "realization-0"
     assert metadata["fmu"]["iteration"]["id"] == 0
     assert metadata["fmu"]["case"]["name"] == "ccs-scripts-fmu-export-test"
+
+
+def test_co2_mass_3d_grids_export_with_fmu_metadata(
+    fmu_case_runpath, monkeypatch, tmp_path
+):
+    """
+    With gridfolder "fmu-dataio" the CO2 mass 3D grids are exported as ROFF files
+    with FMU metadata: the grid once, and one property per phase and date, each
+    linked to the grid (which is how the properties of a grid are found).
+    """
+    reek_model = Path(__file__).resolve().parent / "data" / "reek" / "eclipse" / "model"
+    patched_unrst_file = tmp_path / "2_R001_REEK-0-mass-maps.UNRST"
+    adapt_reek_grid_for_co2_mass_map_test(patched_unrst_file)
+
+    monkeypatch.setenv("_ERT_RUNPATH", str(fmu_case_runpath))
+    monkeypatch.setenv("_ERT_REALIZATION_NUMBER", "0")
+    monkeypatch.setenv("_ERT_ITERATION_NUMBER", "0")
+    monkeypatch.chdir(fmu_case_runpath)
+
+    config = RootConfig(
+        input=Input(grid=str(reek_model / "2_R001_REEK-0.EGRID")),
+        output=Output(gridfolder=ExportFormat.FMU_DATAIO),
+        computesettings=ComputeSettings(
+            aggregation=AggregationMethod.DISTRIBUTE,
+            zone=False,
+        ),
+        co2_mass_settings=CO2MassSettings(
+            unrst_source=str(patched_unrst_file),
+            init_source=str(reek_model / "2_R001_REEK-0.INIT"),
+        ),
+    )
+    grid3d_co2_mass_map.generate_co2_mass_maps(config)
+
+    grids_dir = fmu_case_runpath / "share" / "results" / "grids"
+
+    def _metadata(path: Path) -> dict:
+        return yaml.safe_load((path.parent / f".{path.name}.yml").read_text())
+
+    grid_file = grids_dir / f"{CO2_MASS_GRID_NAME}.roff"
+    grid_metadata = _metadata(grid_file)
+    assert grid_metadata["class"] == "cpgrid"
+    assert grid_metadata["data"]["name"] == CO2_MASS_GRID_NAME
+
+    # 4 dates, 3 properties per date:
+    property_files = list(grids_dir.glob(f"{CO2_MASS_GRID_NAME}--*.roff"))
+    assert len(property_files) == 4 * 3
+
+    def _property_file(name: str) -> Path:
+        return grids_dir / f"{CO2_MASS_GRID_NAME}--{name}--20010801.roff"
+
+    metadata = _metadata(_property_file("co2_mass_total"))
+    assert metadata["class"] == "cpgrid_property"
+    assert metadata["data"]["name"] == "co2_mass_total"
+    assert metadata["data"]["unit"] == "t"
+    assert metadata["data"]["time"]["t0"]["value"].startswith("2001-08-01")
+    assert metadata["data"]["geometry"] == {
+        "name": CO2_MASS_GRID_NAME,
+        "relative_path": grid_metadata["file"]["relative_path"],
+    }
+    assert metadata["fmu"]["realization"]["id"] == 0
+
+    grid = xtgeo.grid_from_file(grid_file)
+    total, dissolved, gas = (
+        xtgeo.gridproperty_from_file(_property_file(name), fformat="roff").values
+        for name in (
+            "co2_mass_total",
+            "co2_mass_dissolved_water_phase",
+            "co2_mass_gas_phase",
+        )
+    )
+    assert total.shape == grid.dimensions
+    assert np.ma.count_masked(total) == grid.ntotal - grid.nactive
+    assert total.sum() > 0
+    np.testing.assert_allclose(total, dissolved + gas, rtol=1e-5, atol=1e-6)
 
 
 def test_containment_table_exports_with_explicit_table_index(

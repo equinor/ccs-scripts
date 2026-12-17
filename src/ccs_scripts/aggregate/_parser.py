@@ -117,8 +117,12 @@ def parse_arguments(arguments, map_type: str):
     if map_type == "co2_mass":
         parser.add_argument(
             "--gridfolder",
-            help="Path to output 3d grid folder (only for co2 mass maps,"
-            " overrides yaml file)",
+            help=(
+                "Path to output 3d grid folder (only for co2 mass maps, overrides "
+                "yaml file), where the 3d grids are written as one EGRID/UNRST "
+                f"pair. Use '{ExportFormat.FMU_DATAIO}' to export the 3d grids "
+                "through fmu-dataio (ROFF files with FMU metadata)"
+            ),
             default=None,
             metavar="<GRIDFOLDER>",
         )
