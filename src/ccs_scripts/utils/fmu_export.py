@@ -48,7 +48,7 @@ class ContentTag:
 # aggregate._co2_mass.MapName for the co2_mass_* values). Matched by suffix
 # against the property part of a surface name, since aggregation-method
 # prefixes (e.g. "mean_", "max_") may precede it.
-_CO2_MASS_TAG = ContentTag("property", "t")
+_CO2_MASS_TAG = ContentTag("property", "tons")
 _CONTENT_MAP: Dict[str, ContentTag] = {
     "co2_mass_total": _CO2_MASS_TAG,
     "co2_mass_dissolved_water_phase": _CO2_MASS_TAG,
