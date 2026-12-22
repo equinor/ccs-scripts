@@ -359,6 +359,7 @@ def _export_output_to_csv(
 def _export_output_with_fmu_dataio(
     calc_type_input: str,
     data_frame: pd.DataFrame,
+    tagname: str,
 ) -> None:
     """
     Exports the results through fmu-dataio, which decides where the file is written
@@ -368,11 +369,14 @@ def _export_output_with_fmu_dataio(
     name = f"plume_{calc_type_input}"
     logging.info("\nExport results through fmu-dataio")
     logging.info(f"    - Name          : {name}")
+    if tagname:
+        logging.info(f"    - Tagname       : {tagname}")
     file_path = export_table(
         data_frame,
         name=name,
         table_index=TABLE_INDEX_CONTAINMENT,
         unit=_FMU_DATAIO_UNITS.get(calc_type_input, ""),
+        tagname=tagname,
     )
     logging.info(f"    - Path          : {file_path}")
 
@@ -586,19 +590,21 @@ def export_results(
     gas_split_info: GasSplitInfo,
     readable_output: bool,
     export_format: ExportFormat,
+    tagname: str,
 ) -> None:
     """
     Exports the results to a csv file, named according to the calculation type
     (mass / cell_volume / actual_volume), and also in a more readable format.
     With export_format "fmu-dataio" the table is exported through fmu-dataio
     instead of being written to out_dir, and the readable format is not written.
+    The tagname is only used with fmu-dataio.
     """
     timer = Timer()
     sort_and_replace_nones(containment_data)
     _log_summary_of_results(containment_data, calc_type_input, gas_split_info)
     timer.start("export_results")
     if export_format == ExportFormat.FMU_DATAIO:
-        _export_output_with_fmu_dataio(calc_type_input, containment_data)
+        _export_output_with_fmu_dataio(calc_type_input, containment_data, tagname)
     else:
         _export_output_to_csv(
             out_dir,

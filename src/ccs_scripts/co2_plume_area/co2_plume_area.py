@@ -28,12 +28,14 @@ from ccs_scripts.utils.fmu_export import TABLE_INDEX_DATE, export_table
 from ccs_scripts.utils.utils import (
     ExportFormat,
     add_export_format_argument,
+    add_tagname_argument,
     format_error,
     format_warning,
     log_input_banner,
     replace_default_ert_dummies,
     setup_log_configuration,
     str_to_bool,
+    tagname_log_text,
 )
 
 xtgeo_logger = logging.getLogger("xtgeo")
@@ -76,6 +78,7 @@ def _make_parser():
         metavar="<OUTPUT_CSV>",
     )
     add_export_format_argument(parser)
+    add_tagname_argument(parser)
     parser.add_argument(
         "--no_logging",
         help="Skip print of detailed information during execution of script",
@@ -191,7 +194,7 @@ def calculate_plume_area(path: str, rskey: str) -> Optional[List[List[float]]]:
     return list_out
 
 
-def _read_args() -> Tuple[str, str, ExportFormat]:
+def _read_args() -> Tuple[str, str, ExportFormat, str]:
     args = _make_parser().parse_args()
     replace_default_ert_dummies(args, false_list=["no_logging", "debug"], none_list=[])
     setup_log_configuration(args)
@@ -203,11 +206,11 @@ def _read_args() -> Tuple[str, str, ExportFormat]:
         text = f"Input surface directory not found: {input_path}"
         raise FileNotFoundError(format_error(text))
 
-    return input_path, output_path, args.export_format
+    return input_path, output_path, args.export_format, args.tagname
 
 
 def _log_input_configuration(
-    input_path: str, output_path: str, export_format: ExportFormat
+    input_path: str, output_path: str, export_format: ExportFormat, tagname: str
 ) -> None:
     log_input_banner(
         __file__,
@@ -220,7 +223,8 @@ def _log_input_configuration(
     if export_format == ExportFormat.FMU_DATAIO:
         text += " (not used with fmu-dataio)"
     logging.info(f"Output path   : {text}")
-    logging.info(f"Export format : {export_format}\n")
+    logging.info(f"Export format : {export_format}")
+    logging.info(f"Tagname       : {tagname_log_text(tagname, export_format)}\n")
 
 
 def _find_map_properties(search_path: str) -> Dict[str, str]:
@@ -326,12 +330,12 @@ def main():
     and XMFS (dissolved in oil phase. The columns are named
     <formation>_<phase>_<property>. Collects the results into a CSV file.
     """
-    input_path, output_path, export_format = _read_args()
+    input_path, output_path, export_format, tagname = _read_args()
 
     if output_path is None:
         p = pathlib.Path("share") / "results" / "tables" / "plume_area.csv"
         output_path = str(p)
-    _log_input_configuration(input_path, output_path, export_format)
+    _log_input_configuration(input_path, output_path, export_format, tagname)
     if not input_path.endswith("/"):
         input_path += "/"
 
@@ -374,6 +378,7 @@ def main():
             name="plume_area",
             table_index=TABLE_INDEX_DATE,
             unit="m2",
+            tagname=tagname,
         )
         logging.info(f"    - Path: {exported_path}")
     else:

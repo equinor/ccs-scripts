@@ -15,10 +15,12 @@ from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import (
     ExportFormat,
     add_export_format_argument,
+    add_tagname_argument,
     log_input_banner,
     replace_default_ert_dummies,
     setup_log_configuration,
     str_to_bool,
+    tagname_log_text,
 )
 
 
@@ -62,6 +64,7 @@ def _make_parser() -> argparse.ArgumentParser:
         metavar="<OUTPUT_CSV>",
     )
     add_export_format_argument(parser)
+    add_tagname_argument(parser)
     parser.add_argument(
         "--threshold_gas",
         default=DEFAULT_THRESHOLD_GAS,
@@ -155,6 +158,8 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
         text += " (not used with fmu-dataio)"
     logging.info(f"Output CSV file         : {text}")
     logging.info(f"Export format           : {args.export_format}")
+    tagname_text = tagname_log_text(args.tagname, args.export_format)
+    logging.info(f"Tagname                 : {tagname_text}")
     logging.info(f"Threshold gas           : {args.threshold_gas}")
     logging.info(f"Threshold gas mole frac.: {args.threshold_gas_mole_fraction}")
     logging.info(f"Threshold dissolved     : {args.threshold_dissolved}")

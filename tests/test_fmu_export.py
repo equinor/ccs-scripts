@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +27,7 @@ from ccs_scripts.utils.fmu_export import (
     _tag_for,
     export_table,
 )
-from ccs_scripts.utils.utils import ExportFormat
+from ccs_scripts.utils.utils import ExportFormat, add_tagname_argument
 from tests.test_co2_mass_maps import adapt_reek_grid_for_co2_mass_map_test
 
 # Schema-valid GlobalConfiguration (masterdata.smda, model, access.asset) -
@@ -238,7 +239,7 @@ def test_co2_mass_3d_grids_export_with_fmu_metadata(
     metadata = _metadata(_property_file("co2_mass_total"))
     assert metadata["class"] == "cpgrid_property"
     assert metadata["data"]["name"] == "co2_mass_total"
-    assert metadata["data"]["unit"] == "t"
+    assert metadata["data"]["unit"] == "tons"
     assert metadata["data"]["time"]["t0"]["value"].startswith("2001-08-01")
     assert metadata["data"]["geometry"] == {
         "name": CO2_MASS_GRID_NAME,
@@ -327,11 +328,48 @@ def test_plume_area_fmu_dataio_name_ignores_output_csv(fmu_case_runpath, monkeyp
     assert not custom_csv.exists()
 
 
+def test_plume_area_fmu_dataio_with_tagname(fmu_case_runpath, monkeypatch):
+    """--tagname goes into the metadata and the file name of the export."""
+    monkeypatch.setenv("_ERT_RUNPATH", str(fmu_case_runpath))
+    monkeypatch.setenv("_ERT_REALIZATION_NUMBER", "0")
+    monkeypatch.setenv("_ERT_ITERATION_NUMBER", "0")
+    monkeypatch.chdir(fmu_case_runpath)
+
+    input_path = Path(__file__).resolve().parent / "testdata_co2_plume" / "surfaces"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "co2_plume_area",
+            str(input_path),
+            "--export_format",
+            "fmu-dataio",
+            "--tagname",
+            "Run_B",
+        ],
+    )
+    assert co2_plume_area.main() == 0
+
+    tables_dir = fmu_case_runpath / "share" / "results" / "tables"
+    exported = tables_dir / "plume_area--run_b.csv"
+    assert exported.exists()
+    metadata = yaml.safe_load((tables_dir / f".{exported.name}.yml").read_text())
+    assert metadata["data"]["name"] == "plume_area"
+    assert metadata["data"]["tagname"] == "Run_B"
+
+
+@pytest.mark.parametrize("tagname", ["a--b", "a/b", "a b", "a.b"])
+def test_invalid_tagname_is_rejected(tagname):
+    parser = argparse.ArgumentParser()
+    add_tagname_argument(parser)
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--tagname", tagname])
+
+
 @pytest.mark.parametrize(
     "property_key, expected_unit",
     [
-        ("co2_mass_total", "t"),
-        ("max_co2_mass_gas_phase", "t"),
+        ("co2_mass_total", "tons"),
+        ("max_co2_mass_gas_phase", "tons"),
         ("MigrationTime_co2_mass_total", "years"),
         ("migrationtime_sgas", "years"),
         ("min_MigrationTime_SGAS", "years"),

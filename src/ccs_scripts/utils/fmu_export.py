@@ -166,6 +166,7 @@ def export_table(
     name: str,
     table_index: List[str],
     unit: str = "",
+    tagname: str = "",
 ) -> str:
     """Export a table through fmu-dataio and return the path it was written to.
 
@@ -173,11 +174,14 @@ def export_table(
     table index for that content, so the index (key) columns must be given
     explicitly through table_index, e.g. TABLE_INDEX_DATE or
     TABLE_INDEX_CONTAINMENT.
+
+    The optional tagname separates several exports with the same name from one
+    realization; the file is then named "<name>--<tagname>.csv".
     """
     exporter = ExportData(
         content=TABLE_CONTENT_TYPE,
         name=name,
-        tagname="",
+        tagname=tagname,
         unit=unit,
         table_index=table_index,
         workflow=WORKFLOW,

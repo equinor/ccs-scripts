@@ -67,6 +67,7 @@ def main() -> None:
         gas_split_info,
         args.readable_output,
         args.export_format,
+        args.tagname,
     )
 
     timer.stop("total")

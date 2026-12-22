@@ -194,6 +194,7 @@ def test_exported_mass_csv_has_disjoint_phases(
         gas_split_info,
         readable_output=False,
         export_format=ExportFormat.FILES,
+        tagname="",
     )
 
     result = pandas.read_csv(tmp_path / "plume_mass.csv")
@@ -236,6 +237,7 @@ def test_readable_output_not_written_with_fmu_dataio(tmp_path: Path, monkeypatch
         GasSplitInfo(),
         readable_output=True,
         export_format=ExportFormat.FMU_DATAIO,
+        tagname="",
     )
 
     assert exported_names == ["plume_mass"]

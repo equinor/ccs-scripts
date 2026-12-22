@@ -27,12 +27,14 @@ from ccs_scripts.utils.timer import Timer
 from ccs_scripts.utils.utils import (
     ExportFormat,
     add_export_format_argument,
+    add_tagname_argument,
     format_error,
     format_warning,
     log_input_banner,
     replace_default_ert_dummies,
     setup_log_configuration,
     str_to_bool,
+    tagname_log_text,
 )
 
 
@@ -320,6 +322,7 @@ def _get_parser() -> argparse.ArgumentParser:
         metavar="<READABLE_OUTPUT>",
     )
     add_export_format_argument(parser)
+    add_tagname_argument(parser)
     parser.add_argument(
         "--config_plume_tracking",
         help="YML file with configurations for plume tracking calculations.",
@@ -585,6 +588,9 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
         out_dir_str += " (not used with fmu-dataio)"
     logging.info(f"{'Output directory':<{col1}} : {out_dir_str}")
     logging.info(f"{'Export format':<{col1}} : {args.export_format}")
+    logging.info(
+        f"{'Tagname':<{col1}} : {tagname_log_text(args.tagname, args.export_format)}"
+    )
     logging.info(f"{'Containment polygon':<{col1}} : {args.containment_polygon}")
     logging.info(f"{'No-go polygon':<{col1}} : {args.nogo_polygon}")
     logging.info(f"{'EGRID file':<{col1}} : {args.egrid}")

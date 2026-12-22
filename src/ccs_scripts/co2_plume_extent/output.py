@@ -155,6 +155,7 @@ def export_results(
     output_csv: Optional[str],
     case: str,
     export_format: ExportFormat,
+    tagname: str,
 ):
     timer = Timer()
     timer.start("export_results")
@@ -173,6 +174,7 @@ def export_results(
             name="plume_extent",
             table_index=TABLE_INDEX_DATE,
             unit="m",
+            tagname=tagname,
         )
         logging.info(f"    - Path: {file_path}")
     else:

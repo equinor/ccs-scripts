@@ -3,6 +3,7 @@ import getpass
 import logging
 import os
 import platform
+import re
 import socket
 import subprocess
 import sys
@@ -65,6 +66,46 @@ def add_export_format_argument(parser: argparse.ArgumentParser) -> None:
         default=ExportFormat.FILES,
         metavar="<EXPORT_FORMAT>",
     )
+
+
+def _tagname(value: str) -> str:
+    # fmu-dataio joins name, tagname and date with "--" in the file name
+    if not re.fullmatch(r"[A-Za-z0-9_-]*", value) or "--" in value:
+        raise argparse.ArgumentTypeError(
+            f"Invalid tagname '{value}': use only letters, digits, '_' and '-' "
+            "(not '--')"
+        )
+    return value
+
+
+def add_tagname_argument(parser: argparse.ArgumentParser) -> None:
+    """Adds --tagname, which separates exports of several runs of a script in
+    the same realization (only used with --export_format fmu-dataio).
+    """
+    parser.add_argument(
+        "--tagname",
+        help="Tagname added to the metadata and file name of the results table "
+        f"(<name>--<tagname>.csv). Only used with --export_format "
+        f"{ExportFormat.FMU_DATAIO}. Default: no tagname.",
+        type=_tagname,
+        default="",
+        metavar="<TAGNAME>",
+    )
+
+
+def tagname_log_text(tagname: str, export_format: ExportFormat) -> str:
+    """Text for logging --tagname, and a warning if it is not used."""
+    if tagname == "":
+        return "-"
+    if export_format != ExportFormat.FMU_DATAIO:
+        logging.warning(
+            format_warning(
+                f"WARNING: --tagname is only used with export format "
+                f"'{ExportFormat.FMU_DATAIO}' => Tagname '{tagname}' is ignored"
+            )
+        )
+        return f"{tagname} (only used with fmu-dataio)"
+    return tagname
 
 
 def replace_default_ert_dummies(
