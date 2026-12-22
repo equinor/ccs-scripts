@@ -207,7 +207,8 @@ def _get_parser() -> argparse.ArgumentParser:
         "--out_dir",
         help="Path to output directory (file name is set to \
         'plume_<calculation type>.csv'). \
-        Defaults to <root_dir>/share/results/tables.",
+        Defaults to <root_dir>/share/results/tables. With --export_format \
+        fmu-dataio only the readable output (if selected) is written here.",
         default=None,
         metavar="<OUT_DIR>",
     )
@@ -315,7 +316,7 @@ def _get_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--readable_output",
         help="Generate output text-file that is easier to parse than the standard"
-        " output. Not used with --export_format fmu-dataio.",
+        " output. Written to --out_dir, also with --export_format fmu-dataio.",
         type=str_to_bool,
         nargs="?",
         const=True,
@@ -501,9 +502,9 @@ def _check_input(arguments: argparse.Namespace):
         )
         raise InputError(format_error(error_text))
 
-    if arguments.export_format != ExportFormat.FMU_DATAIO and not os.path.isdir(
-        arguments.out_dir
-    ):
+    if (
+        arguments.export_format != ExportFormat.FMU_DATAIO or arguments.readable_output
+    ) and not os.path.isdir(arguments.out_dir):
         warning_text = "Output directory doesn't exist. Creating a new folder."
         logging.warning(format_warning(warning_text))
         os.mkdir(arguments.out_dir)
@@ -585,7 +586,7 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
     logging.info(f"{'Root directory':<{col1}} : {args.root_dir}")
     out_dir_str = args.out_dir
     if args.export_format == ExportFormat.FMU_DATAIO:
-        out_dir_str += " (not used with fmu-dataio)"
+        out_dir_str += " (only used for readable output)"
     logging.info(f"{'Output directory':<{col1}} : {out_dir_str}")
     logging.info(f"{'Export format':<{col1}} : {args.export_format}")
     logging.info(
@@ -624,8 +625,6 @@ def _log_input_configuration(args: argparse.Namespace) -> None:
     readable_output_str = (
         "yes" if args.readable_output is not None and args.readable_output else "no"
     )
-    if readable_output_str == "yes" and args.export_format == ExportFormat.FMU_DATAIO:
-        readable_output_str += " (not used with fmu-dataio)"
     logging.info(f"{'Readable output':<{col1}} : " f"{readable_output_str}")
     config_plume_tracking_str = (
         args.config_plume_tracking if args.config_plume_tracking != "" else "-"

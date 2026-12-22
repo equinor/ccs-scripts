@@ -213,7 +213,8 @@ def test_exported_mass_csv_has_disjoint_phases(
         assert np.allclose(result.loc[result["phase"] == phase, "amount"], 0.0)
 
 
-def test_readable_output_not_written_with_fmu_dataio(tmp_path: Path, monkeypatch):
+def test_readable_output_written_with_fmu_dataio(tmp_path: Path, monkeypatch):
+    """The main table goes through fmu-dataio, the readable file to out_dir."""
     exported_names = []
     monkeypatch.setattr(
         "ccs_scripts.co2_containment.output.export_table",
@@ -241,7 +242,7 @@ def test_readable_output_not_written_with_fmu_dataio(tmp_path: Path, monkeypatch
     )
 
     assert exported_names == ["plume_mass"]
-    assert list(tmp_path.iterdir()) == []
+    assert [p.name for p in tmp_path.iterdir()] == ["plume_mass_summary_format.csv"]
 
 
 def test_simple_cube_grid():

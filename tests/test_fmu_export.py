@@ -153,6 +153,9 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
 
     output = Output()
     assert output.mapfolder == ExportFormat.FMU_DATAIO
+    plot_dir = fmu_case_runpath / "plots"
+    plot_dir.mkdir()
+    output.plotfolder = str(plot_dir)
     input_ = Input(
         grid=grid_file,
         properties=[Property(source=unrst_file, name="SWAT", lower_threshold=1e-12)],
@@ -186,6 +189,9 @@ def test_real_aggregate_map_exports_with_fmu_metadata(fmu_case_runpath, monkeypa
     assert metadata["fmu"]["realization"]["name"] == "realization-0"
     assert metadata["fmu"]["iteration"]["id"] == 0
     assert metadata["fmu"]["case"]["name"] == "ccs-scripts-fmu-export-test"
+
+    # The plot folder is used also with fmu-dataio, with plain (non-fmu) names
+    assert [p.name for p in plot_dir.iterdir()] == ["all--max_swat--20030101.png"]
 
 
 def test_co2_mass_3d_grids_export_with_fmu_metadata(
