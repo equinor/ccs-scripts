@@ -75,7 +75,7 @@ def _merge_date_rows(
         pd.DataFrame: Output data frame
     """
     data_frame = data_frame.drop(
-        columns=["zone", "region", "plume_group"], axis=1, errors="ignore"
+        columns=["zone", "region", "plume_group"], errors="ignore"
     )
     locations = ["contained", "outside", "nogo"]
     if calc_type == CalculationType.CELL_VOLUME:
