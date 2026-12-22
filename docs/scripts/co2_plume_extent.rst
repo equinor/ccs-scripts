@@ -3,9 +3,9 @@ CO2_PLUME_EXTENT
 ================
 
 .. argparse::
-   :module: ccs_scripts.co2_plume_extent.co2_plume_extent
-   :func: get_parser
-   :prog: plume_extent
+   :module: ccs_scripts.co2_plume_extent.input
+   :func: _make_parser
+   :prog: co2_plume_extent
 
 Calculates the maximum lateral distance of the CO\ :sub:`2` plume from a given location,
 for instance an injection point. It is also possible to instead calculate the distance

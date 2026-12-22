@@ -45,9 +45,9 @@ warnings.filterwarnings("ignore", "Unknown simulator code -1", UserWarning)
 setup_xtgeo_logging()
 
 
-def parse_arguments(arguments, map_type: str):
+def make_parser(map_type: str) -> argparse.ArgumentParser:
     """
-    Uses argparse to parse arguments as expected from command line invocation
+    Makes the argparse parser for the given map type
     """
     if map_type == "aggregate":
         config_arg_name = "--config_aggregate"
@@ -123,7 +123,14 @@ def parse_arguments(arguments, map_type: str):
             default=None,
             metavar="<CIRRUS_INFO_FILE>",
         )
-    return parser.parse_args(arguments)
+    return parser
+
+
+def parse_arguments(arguments, map_type: str):
+    """
+    Uses argparse to parse arguments as expected from command line invocation
+    """
+    return make_parser(map_type).parse_args(arguments)
 
 
 def process_arguments(arguments, map_type: str) -> RootConfig:

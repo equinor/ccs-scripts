@@ -4,8 +4,8 @@ CO2_PLUME_AREA
 
 .. argparse::
    :module: ccs_scripts.co2_plume_area.co2_plume_area
-   :func: get_parser
-   :prog: plume_area
+   :func: _make_parser
+   :prog: co2_plume_area
 
 Calculates the area of the CO\ :sub:`2` plume for each formation and time step, for both SGAS and AMFG (Cirrus) / YMF2 (Eclipse).
 

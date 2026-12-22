@@ -243,12 +243,7 @@ def _read_data_frame_from_arrow(arrow_path: Path) -> pd.DataFrame:
     return table.to_pandas()
 
 
-def main(argv=None):
-    """Main entry point for CLI.
-
-    Args:
-        argv: List of command-line arguments (for testing). If None, uses sys.argv.
-    """
+def _make_parser():
     import argparse
 
     parser = argparse.ArgumentParser(
@@ -344,7 +339,16 @@ def main(argv=None):
         action="store_true",
         help="Show what would be converted without performing actual conversions",
     )
+    return parser
 
+
+def main(argv=None):
+    """Main entry point for CLI.
+
+    Args:
+        argv: List of command-line arguments (for testing). If None, uses sys.argv.
+    """
+    parser = _make_parser()
     args = parser.parse_args(argv)
 
     # Validate arguments

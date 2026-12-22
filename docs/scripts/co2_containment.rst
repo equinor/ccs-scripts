@@ -3,8 +3,8 @@ CO2_CONTAINMENT
 ===============
 
 .. argparse::
-   :module: ccs_scripts.co2_containment.co2_containment
-   :func: get_parser
+   :module: ccs_scripts.co2_containment.input
+   :func: _get_parser
    :prog: co2_containment
 
 Calculates the amount of CO\ :sub:`2` inside and outside a given perimeter, and separates the result per formation and phase (gas/dissolved). Output is a table on CSV format.

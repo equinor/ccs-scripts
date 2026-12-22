@@ -258,6 +258,10 @@ def _init_timer():
     }
 
 
+def _make_parser():
+    return _parser.make_parser(map_type="co2_mass")
+
+
 def main(arguments=None):
     """
     Takes input arguments and calculates co2 mass as a property and aggregates
